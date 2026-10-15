@@ -635,8 +635,10 @@ function render(){
   $('#footCount').textContent = `Showing ${vis.length.toLocaleString('en-IN')} of ${list.length.toLocaleString('en-IN')} orders · ${inr(list.reduce((a,o)=>a+o.value,0))}`;
   $('#footMore').innerHTML = list.length>vis.length ? `<button class="btn sm" id="moreBtn">Show more</button>` : '';
   renderSync();
-  renderReturns();
-  renderExchange();
+  // only draw the screen that is open; the others draw when you switch to them
+  updateNavCounts();
+  if(S.view==='returns') renderReturns();
+  else if(S.view==='exchange') renderExchange();
 }
 function renderSync(){
   const t = S.fetchedAt ? new Date(S.fetchedAt) : null;
@@ -714,7 +716,7 @@ function showAuth(mode, msg){
   setTimeout(()=>$('#u').focus(),50);
 }
 function signOut(msg){
-  try{ localStorage.removeItem(TOKEN_KEY); }catch(e){}
+  try{ localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE_KEY); }catch(e){}
   S.token=null; S.me=null; S.orders=[]; clearInterval(S.timer);
   if(P.active){ stopCam(); P.active=false; P.packer=''; P.scans=[]; show($('#packView'),false); }
   $('#layer').innerHTML='';
@@ -724,30 +726,53 @@ async function startApp(){
   show($('#auth'),false); show($('#app'),true);
   show($('#loadingMain'),true); show($('#content'),false);
   $('#userLbl').textContent = S.me ? S.me.u : 'Account';
-  await loadOrders(true);
+  // Show the last saved copy instantly, then fetch fresh data in the background
+  const cached = readCache();
+  if(cached){
+    applyData(cached);
+    $('#banner').innerHTML = `<div class="banner" style="background:#eef3fb;border-color:#cddcf3;color:#1d3f75"><span class="spin"></span> Showing saved data, getting the latest…</div>`;
+    loadOrders(false, true);
+  } else {
+    await loadOrders(true);
+  }
   clearInterval(S.timer);
-  S.timer = setInterval(()=>{ loadOrders(false); }, Math.max(1,CFG.AUTO_REFRESH_MINUTES)*60000);
+  S.timer = setInterval(()=>{ if(!document.hidden) loadOrders(false); }, Math.max(1,CFG.AUTO_REFRESH_MINUTES)*60000);
 }
-async function loadOrders(first){
+/* ---------- Saved copy of the last load (opens the app instantly) ---------- */
+const CACHE_KEY = 'rawayi_cache_v1';
+function readCache(){
+  try{ const c = JSON.parse(localStorage.getItem(CACHE_KEY)||'null'); return c && c.ok && c.headers ? c : null; }catch(e){ return null; }
+}
+function writeCache(r){
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(r)); }
+  catch(e){ try{ localStorage.removeItem(CACHE_KEY); }catch(_){} } // too big for this browser: skip saving
+}
+function applyData(r){
+  S.me = r.me || S.me;
+  if(S.me){
+    $('#userLbl').textContent = S.me.u;
+    $('#whoAmI').innerHTML = `Signed in as <b>${esc(S.me.u)}</b> (${esc(S.me.r)})`;
+    show($('#mUsers'), S.me.r==='admin');
+    show($('#packBtn'), S.me.r==='admin');
+  }
+  S.headers = r.headers; S.orders = buildOrders(r.headers, r.rows); S.fetchedAt = r.fetchedAt; indexByAwb();
+  const rr = r.returns || {headers:[],rows:[],error:'Update the Apps Script (Code.gs) to load returns.'};
+  R.headers = rr.headers||[]; R.list = buildReturns(R.headers, rr.rows||[]); R.error = rr.error||''; indexReturns();
+  X.users = r.userNames || X.users || [];
+  setExchanges(r.exchanges || {error:'Update the Apps Script (Code.gs + Exchange.gs) to use exchanges.', rows:[]});
+  show($('#loadingMain'),false); show($('#content'),!P.active);
+  render();
+}
+async function loadOrders(first, quiet){
   if(S.loading) return; S.loading = true;
   $('#refreshBtn').disabled = true;
   try{
     const r = await api('orders');
     if(!r.ok) throw new Error(r.error||'Could not load orders');
-    S.me = r.me || S.me;
-    $('#userLbl').textContent = S.me.u;
-    $('#whoAmI').innerHTML = `Signed in as <b>${esc(S.me.u)}</b> (${esc(S.me.r)})`;
-    show($('#mUsers'), S.me.r==='admin');
-    show($('#packBtn'), S.me.r==='admin');
-    S.headers = r.headers; S.orders = buildOrders(r.headers, r.rows); S.fetchedAt = r.fetchedAt; indexByAwb();
-    const rr = r.returns || {headers:[],rows:[],error:'Update the Apps Script (Code.gs) to load returns.'};
-    R.headers = rr.headers||[]; R.list = buildReturns(R.headers, rr.rows||[]); R.error = rr.error||''; indexReturns();
-    X.users = r.userNames || X.users || [];
-    setExchanges(r.exchanges || {error:'Update the Apps Script (Code.gs + Exchange.gs) to use exchanges.', rows:[]});
     $('#banner').innerHTML = '';
-    show($('#loadingMain'),false); show($('#content'),!P.active);
-    render();
-    if(!first) toast('Orders refreshed');
+    applyData(r);
+    writeCache(r);
+    if(!first && !quiet) toast('Orders refreshed');
   }catch(e){
     if(e.message==='SESSION_EXPIRED') return;
     if(first && !S.orders.length){ $('#loadingMain').innerHTML = `<div class="err" style="max-width:520px">${esc(e.message)}</div>`; }
@@ -961,6 +986,7 @@ function setView(v){
   show($('#ordersView'), v==='orders'); show($('#returnsView'), v==='returns'); show($('#exchangeView'), v==='exchange');
   show($('#modeSeg'), v==='orders');
   try{ localStorage.setItem('rawayi_view', v); }catch(e){}
+  if(S.headers && S.headers.length){ if(v==='returns') renderReturns(); else if(v==='exchange') renderExchange(); }
 }
 function exportReturnsCsv(){
   const list = rFiltered(rBase());
@@ -1055,6 +1081,13 @@ function xFiltered(base){
   const {k,d}=X.sort;
   const val = t=> k==='created'? (t.created?+t.created:0) : k==='age'? (t.ageDays??-1) : String(t[k]||'').toLowerCase();
   return list.slice().sort((a,b)=>{const p=val(a),q=val(b); return p<q?-d:p>q?d:0;});
+}
+function updateNavCounts(){
+  $('#vcOrders').textContent = S.orders.length ? S.orders.length.toLocaleString('en-IN') : '';
+  $('#vcReturns').textContent = R.list.length ? R.list.length.toLocaleString('en-IN') : '';
+  const mine = X.rows.filter(t=>isTask(t) && isMe(t.assign));
+  $('#vcEx').textContent = X.rows.length ? X.rows.length.toLocaleString('en-IN') : '';
+  $('#vcTask').textContent = mine.length; show($('#vcTask'), mine.length>0);
 }
 function renderExchange(){
   if(!$('#xtabs')) return;
