@@ -176,8 +176,9 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid #005bd3}
       <div class="field"><label>Username</label><input class="inp" id="lu" autocomplete="username" required></div>
       <div class="field"><label>Password</label><input class="inp" id="lp" type="password" autocomplete="current-password" required></div>
       <div id="lerr" class="small" style="color:var(--r-tx);margin-bottom:10px"></div>
-      <button class="btn primary" style="width:100%;justify-content:center;height:36px">Log in</button>
+      <button class="btn primary" id="lbtn" style="width:100%;justify-content:center;height:36px">Log in</button>
     </form>
+    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.1 · <a href="classic.html">Classic tracker</a></div>
   </div>
 </div>
 
@@ -189,7 +190,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid #005bd3}
     <div class="logo"><div class="mark">R</div>rawayi <span class="muted hide-m" style="font-weight:450;color:#8a8a8a">admin</span></div>
     <div class="tsearch hide-m">
       <svg width="16" height="16" viewBox="0 0 20 20" fill="#fff"><path d="M8.5 3a5.5 5.5 0 014.38 8.82l3.65 3.65-1.06 1.06-3.65-3.65A5.5 5.5 0 118.5 3zm0 1.5a4 4 0 100 8 4 4 0 000-8z"/></svg>
-      <input id="gsearch" placeholder="Search orders — number, customer, AWB, product">
+      <input id="gsearch" placeholder="Search orders — number, AWB, product">
     </div>
     <div class="tright">
       <div class="sync" id="syncInfo"></div>
@@ -352,12 +353,17 @@ $('#gsearch').addEventListener('keydown', e => {
 /* ---------------- auth ---------------- */
 $('#loginForm').onsubmit = async e => {
   e.preventDefault(); $('#lerr').textContent = '';
+  const b = $('#lbtn'); b.disabled = true; b.innerHTML = '<span class="spin" style="width:14px;height:14px;border-color:#888;border-top-color:#fff"></span>&nbsp; Signing in…';
+  const slow = setTimeout(() => { $('#lerr').innerHTML = '<span class="muted">Still waiting for the server (Google can take up to 20 seconds to wake up)…</span>'; }, 8000);
   try {
-    const r = await api('login', { username: $('#lu').value, password: $('#lp').value });
+    const r = await api('login', { username: $('#lu').value.trim(), password: $('#lp').value });
     S.token = r.token; S.user = toUser(r.me);
     localStorage.setItem(TOKEN_KEY, r.token); localStorage.setItem('rw_user', JSON.stringify(S.user));
-    boot();
-  } catch (err) { $('#lerr').textContent = err.message; }
+    b.innerHTML = '<span class="spin" style="width:14px;height:14px;border-color:#888;border-top-color:#fff"></span>&nbsp; Loading your store…';
+    clearTimeout(slow); $('#lerr').textContent = '';
+    await boot();
+  } catch (err) { $('#lerr').textContent = err.message || String(err); }
+  finally { clearTimeout(slow); b.disabled = false; b.textContent = 'Log in'; }
 };
 async function changeMyPassword() {
   const oldPassword = prompt('Current password'); if (!oldPassword) return;
@@ -446,10 +452,15 @@ async function viewOrders(quiet) {
     <div class="phead"><h1>Orders</h1>${f.category ? `<span class="chip">${esc(f.category)} <button onclick="S.orders.category='';S.orders.page=1;route()">×</button></span>` : ''}
       <div class="sp"></div><span class="muted small">Auto-refreshes every ${REFRESH_MIN} min</span>
       <button class="btn" onclick="viewOrders()">Refresh</button></div>
+    ${d.lastError ? `<div class="card" style="background:var(--r-bg);color:var(--r-tx)"><div class="pad"><b>Last sync had a problem:</b> ${esc(d.lastError)}
+      ${isAdmin() ? '<div style="margin-top:8px"><button class="btn sm" onclick="syncFromBanner(this)">Try sync again</button></div>' : ''}</div></div>` : ''}
+    ${!d.stored ? `<div class="card" style="background:var(--b-bg);color:var(--b-tx)"><div class="pad"><b>${d.syncing ? 'First sync is running…' : 'No orders loaded yet.'}</b>
+      The first sync pulls the last 60 days of orders from Shopify and can take a few minutes (it continues automatically every 15 min).
+      ${isAdmin() && !d.syncing ? '<div style="margin-top:8px"><button class="btn sm" onclick="syncFromBanner(this)">Sync now</button></div>' : ' Refresh this page in a couple of minutes.'}</div></div>` : ''}
     <div class="card">
       <div class="tabs">${OTABS.map(t => `<div class="tab ${f.tab === t[0] ? 'active' : ''}" data-tab="${t[0]}">${t[1]}<span class="n">${d.counts[t[0]] || 0}</span></div>`).join('')}</div>
       <div class="filters">
-        <input class="inp q" id="oq" placeholder="Search order, customer, AWB, city, product" value="${esc(f.q)}">
+        <input class="inp q" id="oq" placeholder="Search order number, AWB, product, SKU, tag" value="${esc(f.q)}">
         <select class="inp" id="ocat"><option value="">All collection types</option>${S.categories.map(c => `<option ${f.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
         <select class="inp" id="opay"><option value="">All payments</option>${['Prepaid', 'COD', 'Partially paid'].map(c => `<option ${f.payment === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
         <input class="inp" type="date" id="ofrom" value="${esc(f.from)}" title="From">
@@ -457,11 +468,11 @@ async function viewOrders(quiet) {
         ${(f.q || f.category || f.payment || f.from || f.to) ? '<button class="btn plain" id="oclear">Clear</button>' : ''}
       </div>
       <div class="tw"><table>
-        <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th class="num">Total</th><th>Payment</th><th>Fulfillment</th><th>Delivery</th><th class="hide-m">Packed by</th><th class="num">Items</th><th class="hide-m">Collection type</th></tr></thead>
+        <thead><tr><th>Order</th><th>Date</th><th>Products</th><th class="num">Total</th><th>Payment</th><th>Fulfillment</th><th>Delivery</th><th class="hide-m">Packed by</th><th class="num">Items</th><th class="hide-m">Collection type</th></tr></thead>
         <tbody>${d.rows.length ? d.rows.map(o => `<tr class="click" data-id="${gidNum(o.id)}">
           <td class="b">${esc(o.name)}${o.cancelled ? ' <span class="small muted">cancelled</span>' : ''}</td>
           <td class="muted">${when(o.createdAt)}</td>
-          <td>${esc(o.customer)}<div class="small muted">${esc(o.city)}</div></td>
+          <td class="small" style="max-width:260px">${esc(o.products || '')}</td>
           <td class="num">${inr(o.total)}</td>
           <td>${payB(o.payment)}</td>
           <td>${fulB(o.fulfillment)}</td>
@@ -488,6 +499,11 @@ async function viewOrders(quiet) {
   $('#onext').onclick = () => { f.page++; viewOrders(); };
 }
 
+async function syncFromBanner(btn) {
+  btn.disabled = true; btn.innerHTML = '<span class="spin" style="width:12px;height:12px"></span> Syncing — up to 5 min…';
+  try { await api('syncNow'); toast('Synced with Shopify'); } catch (e) { toast(e.message, 1); }
+  viewOrders();
+}
 async function viewOrder(num) {
   V(`<div class="page narrow">${loading()}</div>`);
   let o;
@@ -537,8 +553,6 @@ async function viewOrder(num) {
         <div class="card"><div class="pad"><h2>Notes</h2>
           <textarea class="inp" id="onote" style="font-family:inherit;font-size:13px;min-height:70px" placeholder="No notes">${esc(o.note)}</textarea>
           <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="noteSave">Save note</button></div></div></div>
-        <div class="card"><div class="pad"><h2>Customer</h2>
-          <div class="b">${esc(o.customer)}</div><div class="muted">${esc([o.city, o.state, o.zip].filter(Boolean).join(', '))}</div></div></div>
         <div class="card"><div class="pad"><h2>Tags</h2>
           <div>${tags.map(t => `<span class="chip">${esc(t)} <button data-rm="${esc(t)}">×</button></span>`).join('') || '<span class="muted">No tags</span>'}</div>
           <div class="row" style="margin-top:8px"><input class="inp" id="otag" placeholder="Add tag" style="flex:1"><button class="btn sm" id="tagAdd">Add</button></div></div></div>
@@ -795,17 +809,17 @@ async function viewNdr(quiet) {
     <div class="card">
       <div class="tabs">${NDR_TABS_UI.map(t => `<div class="tab ${f.tab === t[0] ? 'active' : ''}" data-nt="${t[0]}">${t[1]}<span class="n">${d.counts[t[0]] || 0}</span></div>`).join('')}</div>
       <div class="filters">
-        <input class="inp q" id="nq" placeholder="Search order, customer, AWB, city, reason" value="${esc(f.q)}">
+        <input class="inp q" id="nq" placeholder="Search order, AWB, reason" value="${esc(f.q)}">
         <select class="inp" id="nst"><option value="">All NDR statuses</option>${Object.keys(d.labels).map(k => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${d.labels[k]}${d.byStatus[k] ? ' (' + d.byStatus[k] + ' open)' : ''}</option>`).join('')}</select>
         <div class="sp" style="flex:1"></div>
         ${f.sel.size ? `<span class="b">${f.sel.size} selected</span><button class="btn primary" id="nBulk">Reattempt selected (+1)</button>` : ''}
       </div>
       <div class="tw"><table><thead><tr><th style="width:30px"><input type="checkbox" id="nAll" ${rows.length && f.sel.size === rows.length ? 'checked' : ''}></th>
-        <th>Order</th><th>Customer</th><th>Payment</th><th>Shipment</th><th>NDR status</th><th>Reason</th><th class="num">In NDR</th><th class="num">Reattempts</th><th></th></tr></thead>
+        <th>Order</th><th>Products</th><th>Payment</th><th>Shipment</th><th>NDR status</th><th>Reason</th><th class="num">In NDR</th><th class="num">Reattempts</th><th></th></tr></thead>
       <tbody>${rows.map(r => `<tr>
         <td><input type="checkbox" data-sel="${esc(r.orderId)}" ${f.sel.has(r.orderId) ? 'checked' : ''}></td>
         <td><a class="b" href="#/orders/${gidNum(r.orderId)}">${esc(r.name)}</a><div class="small muted">${when(r.orderDate)}</div></td>
-        <td>${esc(r.customer)}<div class="small muted">${esc([r.city, r.zip].filter(Boolean).join(' · '))}</div></td>
+        <td class="small" style="max-width:220px">${esc(r.products)}</td>
         <td>${payB(r.payment)}<div class="small muted">${inr(r.total)}</div></td>
         <td class="small">${esc(r.courier)}<div class="muted">${esc(r.awb)}</div></td>
         <td>${bd(r.statusLabel, NDR_C[r.status] || 'n')}${r.open !== 'yes' && r.outcome ? `<div style="margin-top:4px">${bd('→ ' + r.outcome, OUT_C[r.outcome] || 'bl', r.outcome === 'Delivered')}</div>` : ''}</td>
@@ -842,13 +856,12 @@ async function ndrExcel(rows, tabName) {
   try { await loadXlsx(); } catch (e) { return toast(e.message, 1); }
   const fmt = iso => iso ? new Date(iso).toLocaleString('en-IN', Object.assign({ dateStyle: 'medium', timeStyle: 'short' }, IST)) : '';
   const data = rows.map(r => ({
-    'Order': r.name, 'Order date': fmt(r.orderDate), 'Customer': r.customer, 'City': r.city, 'State': r.state, 'Pincode': r.zip,
-    'Payment': r.payment, 'Amount (₹)': Number(r.total), 'Courier': r.courier, 'AWB': String(r.awb || ''), 'NDR status': r.statusLabel, 'Reason': r.reason,
+    'Order': r.name, 'Order date': fmt(r.orderDate), 'Payment': r.payment, 'Amount (₹)': Number(r.total), 'Courier': r.courier, 'AWB': String(r.awb || ''), 'NDR status': r.statusLabel, 'Reason': r.reason,
     'In NDR since': fmt(r.firstSeen), 'Days in NDR': r.ndrDays, 'Reattempts': r.reattempts, 'Last reattempt': fmt(r.lastReattemptAt), 'Reattempt by': r.lastReattemptBy || '',
-    'Products': r.products, 'Outcome': r.open === 'yes' ? 'Still in NDR' : r.outcome, 'Action (fill)': 'REATTEMPT', 'New address / phone / remarks (fill)': ''
+    'Products': r.products, 'Outcome': r.open === 'yes' ? 'Still in NDR' : r.outcome, 'Action (fill)': 'REATTEMPT', 'Remarks (fill)': ''
   }));
   const ws = XLSX.utils.json_to_sheet(data);
-  ws['!cols'] = [10, 18, 20, 14, 14, 9, 13, 11, 14, 18, 16, 36, 18, 11, 10, 18, 12, 50, 14, 14, 34].map(w => ({ wch: w }));
+  ws['!cols'] = [10, 18, 13, 11, 14, 18, 16, 36, 18, 11, 10, 18, 12, 50, 14, 14, 30].map(w => ({ wch: w }));
   ws['!autofilter'] = { ref: ws['!ref'] };
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'NDR');
@@ -908,8 +921,8 @@ function renderPick(r) {
         <td><span class="chip" style="font-size:13px">${esc(i.size)}</span></td><td class="hide-m small muted">${esc(i.sku)}</td>
         <td class="num b" style="font-size:16px">${i.qty}</td><td class="small muted">${esc(i.orders.join(', '))}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}
     <div class="card"><div class="pad" style="padding-bottom:4px"><h2>Orders in this picklist</h2></div>
-      <table><thead><tr><th>Order</th><th>Customer</th><th>Payment</th><th>Items</th></tr></thead>
-      <tbody>${r.orders.map(o => `<tr><td class="b">${esc(o.name)}</td><td>${esc(o.customer)}<div class="small muted">${esc(o.city)}</div></td><td>${payB(o.payment)}</td>
+      <table><thead><tr><th>Order</th><th>Payment</th><th>Items</th></tr></thead>
+      <tbody>${r.orders.map(o => `<tr><td class="b">${esc(o.name)}</td><td>${payB(o.payment)}</td>
         <td class="small">${o.items.map(i => `${esc(i.title)} — <b>${esc(i.size)}</b> × ${i.qty}`).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -1080,7 +1093,7 @@ const Mock = (() => {
       if (f.q) l = l.filter(o => (o.name + o.customer + o.awb + o.city).toLowerCase().includes(f.q.toLowerCase().replace('#', '')));
       if (f.from) l = l.filter(o => istDate(o.createdAt) >= f.from); if (f.to) l = l.filter(o => istDate(o.createdAt) <= f.to);
       const counts = {}; Object.keys(TABS).forEach(k => counts[k] = l.filter(TABS[k]).length); l = l.filter(TABS[f.tab || 'all']);
-      const p = f.page || 1; return { rows: l.slice((p - 1) * 50, p * 50).map(o => Object.assign({}, o, { items: o.lines.length, cancelled: !!o.cancelledAt })), total: l.length, counts, page: p, pageSize: 50, lastSync: new Date(Date.now() - 4 * 60e3).toISOString() }; },
+      const p = f.page || 1; return { rows: l.slice((p - 1) * 50, p * 50).map(o => Object.assign({}, o, { items: o.lines.length, cancelled: !!o.cancelledAt, products: o.lines.map(x => x.title + ' (' + x.size + ')').join(', ') })), total: l.length, counts, page: p, pageSize: 50, stored: orders.length, lastSync: new Date(Date.now() - 4 * 60e3).toISOString() }; },
     order: r => Object.assign({}, orders.find(o => o.id === r.id), { adminUrl: '#' }),
     orderTags: r => H.order(r), orderNote: r => H.order(r), orderFulfill: r => H.order(r),
     products: f => { let l = prods.map(p => ({ id: p.id, title: p.title, status: p.status, image: p.image, categories: p.cat, price: p.price, compareAt: p.compareAt, inventory: p.stock.reduce((a, b) => a + b, 0), variants: 5, outOfStock: p.stock.filter(x => !x).length }));
