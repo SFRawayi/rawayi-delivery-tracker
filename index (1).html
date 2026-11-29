@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rawayi Admin</title>
+<style>
+:root{
+  --bg:#f1f1f1; --card:#fff; --side:#ebebeb; --top:#1a1a1a; --text:#303030; --muted:#616161; --subtle:#8a8a8a;
+  --border:#e3e3e3; --border2:#d4d4d4; --hover:#f7f7f7; --sel:#fafafa; --primary:#303030; --primaryH:#1a1a1a; --link:#005bd3;
+  --g-bg:#cdfee1; --g-tx:#0c5132; --y-bg:#ffeb78; --y-tx:#4f4700; --o-bg:#ffd6a4; --o-tx:#5e4200; --r-bg:#fed1d7; --r-tx:#8e0b21;
+  --b-bg:#e0f0ff; --b-tx:#00527c; --n-bg:#e3e3e3; --n-tx:#303030; --radius:12px;
+  --shadow:0 1px 0 0 rgba(26,26,26,.07),0 1px 0 0 rgba(204,204,204,.5) inset,0 -1px 0 0 rgba(0,0,0,.17) inset;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"San Francisco","Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif;color:var(--text);background:var(--top)}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* top bar */
+.topbar{height:56px;display:flex;align-items:center;gap:16px;padding:0 12px 0 16px;color:#e3e3e3;position:sticky;top:0;z-index:20;background:var(--top)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;color:#fff;letter-spacing:.2px;min-width:200px}
+.logo .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#95bf47,#5e8e3e);display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+.tsearch{flex:1;max-width:560px;margin:0 auto;position:relative}
+.tsearch input{width:100%;height:34px;border-radius:10px;border:1px solid #4a4a4a;background:#303030;color:#fff;padding:0 12px 0 34px;outline:none}
+.tsearch input:focus{border-color:#8a8a8a;background:#3a3a3a}
+.tsearch svg{position:absolute;left:10px;top:9px;opacity:.7}
+.tright{display:flex;align-items:center;gap:10px;min-width:200px;justify-content:flex-end}
+.sync{font-size:12px;color:#b5b5b5;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#29845a;display:inline-block}
+.avatar{width:30px;height:30px;border-radius:8px;background:#6d7175;color:#fff;display:grid;place-items:center;font-weight:650;cursor:pointer;border:0}
+.menu{position:absolute;right:10px;top:50px;background:#fff;color:var(--text);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px;min-width:190px;z-index:30}
+.menu div{padding:8px 10px;border-radius:8px} .menu .mi{cursor:pointer} .menu .mi:hover{background:var(--hover)}
+.hamb{display:none;background:none;border:0;color:#fff;cursor:pointer;padding:4px}
+
+/* shell */
+.shell{display:flex;min-height:calc(100vh - 56px);background:var(--bg);border-radius:12px 12px 0 0}
+.side{width:240px;background:var(--side);border-top-left-radius:12px;padding:12px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+.nav{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;color:var(--text);font-weight:550;cursor:pointer;user-select:none;text-decoration:none!important}
+.nav:hover{background:#e3e3e3}
+.nav.active{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.nav svg{width:18px;height:18px;flex-shrink:0;color:#4a4a4a}
+.nav .cnt{margin-left:auto;font-size:11px;background:#d4d4d4;border-radius:6px;padding:0 6px;font-weight:600}
+.sub{padding-left:36px;font-weight:450;color:var(--muted)}
+.sub.active{color:var(--text);font-weight:600;background:transparent;box-shadow:none}
+.sect{font-size:12px;color:var(--subtle);font-weight:600;padding:14px 8px 4px}
+.main{flex:1;min-width:0;padding:20px 24px 60px}
+.main.flush{padding:0}
+iframe.classic{display:block;width:100%;height:calc(100vh - 56px);border:0;background:#fff}
+.page{max-width:1100px;margin:0 auto}
+.page.narrow{max-width:980px}
+
+/* generic */
+.phead{display:flex;align-items:center;gap:10px;margin:4px 0 16px;flex-wrap:wrap}
+.phead h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.2px}
+.phead .sp{flex:1}
+.back{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer;border:0;background:transparent}
+.back:hover{background:#e3e3e3}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.card .pad{padding:16px}
+.card h2{font-size:14px;font-weight:650;margin:0 0 10px}
+.btn{height:30px;padding:0 12px;border-radius:8px;border:0;background:#fff;box-shadow:var(--shadow);cursor:pointer;font-weight:550;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--primary);color:#fff;box-shadow:0 -1px 0 1px rgba(0,0,0,.8) inset,0 0 0 1px #303030 inset,0 .5px 0 1.5px hsla(0,0%,100%,.25) inset}
+.btn.primary:hover{background:var(--primaryH)}
+.btn.danger{color:var(--r-tx)}
+.btn.plain{box-shadow:none;background:transparent;color:var(--link);padding:0 6px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{height:26px;padding:0 8px;font-size:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0}
+.kpi{padding:14px 16px;border-right:1px solid var(--border)} .kpi:last-child{border-right:0}
+.kpi .l{color:var(--muted);font-size:12px;font-weight:550;border-bottom:1px dashed var(--border2);display:inline-block}
+.kpi .v{font-size:20px;font-weight:700;margin-top:4px}
+.muted{color:var(--muted)} .small{font-size:12px} .b{font-weight:650}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-weight:550}
+.inp,select.inp,textarea.inp{height:32px;border:1px solid var(--border2);border-radius:8px;padding:0 10px;background:#fff;outline:none;width:100%}
+textarea.inp{height:auto;min-height:90px;padding:8px 10px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.inp:focus{border-color:#005bd3;box-shadow:0 0 0 1px #005bd3}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--n-bg);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:550;margin:0 4px 4px 0}
+.chip button{border:0;background:none;cursor:pointer;padding:0;font-size:14px;line-height:1;color:var(--muted)}
+
+/* badges */
+.bd{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:550;white-space:nowrap}
+.bd i{width:6px;height:6px;border-radius:50%;border:1.5px solid currentColor;display:inline-block}
+.bd.full i{background:currentColor}
+.bd.g{background:var(--g-bg);color:var(--g-tx)} .bd.y{background:var(--y-bg);color:var(--y-tx)} .bd.o{background:var(--o-bg);color:var(--o-tx)}
+.bd.r{background:var(--r-bg);color:var(--r-tx)} .bd.bl{background:var(--b-bg);color:var(--b-tx)} .bd.n{background:var(--n-bg);color:var(--n-tx)}
+
+/* tables & tabs */
+.tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tab{padding:6px 10px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:550;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--text);background:var(--hover)}
+.tab.active{color:var(--text);background:#f1f1f1;border-bottom-color:var(--text)}
+.tab .n{font-size:11px;color:var(--subtle);margin-left:4px}
+.filters{display:flex;gap:8px;padding:8px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center}
+.filters .inp{height:30px;width:auto}
+.filters .q{flex:1;min-width:180px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:550;color:var(--muted);background:#f7f7f7;padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:12px}
+td{padding:8px 10px;border-bottom:1px solid #ebebeb;vertical-align:middle}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--hover)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.tw{overflow-x:auto}
+.thumb{width:40px;height:40px;border-radius:8px;border:1px solid var(--border);object-fit:cover;background:#f7f7f7;flex-shrink:0;display:block}
+.thumb.lg{width:52px;height:52px}
+.pcell{display:flex;align-items:center;gap:10px}
+.pager{display:flex;justify-content:center;gap:6px;padding:10px;border-top:1px solid var(--border)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.rank{width:22px;height:22px;border-radius:6px;background:var(--n-bg);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
+.up{color:#0c5132;font-weight:650;font-size:11px} .down{color:#8e0b21;font-weight:650;font-size:11px} .new{color:#00527c;font-weight:650;font-size:11px}
+.seg{display:inline-flex;background:#e3e3e3;border-radius:9px;padding:2px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:550}
+.seg button.on{background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+
+/* save bar */
+.savebar{position:sticky;top:56px;z-index:15;background:#1a1a1a;color:#fff;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.savebar .sp{flex:1}
+.savebar .btn{box-shadow:none}
+
+/* misc */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:10px;z-index:100;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw}
+.toast.err{background:#8e0b21}
+.spin{width:18px;height:18px;border:2px solid #d4d4d4;border-top-color:#303030;border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading{padding:40px;text-align:center}
+.drag{cursor:grab;color:var(--subtle);padding:0 4px;user-select:none}
+tr.dragging td{opacity:.4} tr.over td{border-top:2px solid #005bd3}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)} .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ai-msg{padding:14px 16px;border-bottom:1px solid var(--border)} .ai-msg:last-child{border-bottom:0}
+.ai-msg.user{background:#f7f7f7;font-weight:550}
+.ai-msg h1,.ai-msg h2,.ai-msg h3{font-size:14px;margin:12px 0 6px} .ai-msg p{margin:6px 0} .ai-msg ul,.ai-msg ol{margin:6px 0;padding-left:20px}
+.ai-msg table{margin:8px 0;font-size:12px} .ai-msg td,.ai-msg th{border:1px solid var(--border);padding:4px 8px}
+.suggest{display:flex;flex-wrap:wrap;gap:6px}
+.suggest button{border:1px solid var(--border2);background:#fff;border-radius:16px;padding:5px 12px;cursor:pointer}
+.suggest button:hover{background:var(--hover)}
+.result{background:#f1f8f5;border:1px solid #b4fed2;border-radius:10px;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.result code{background:#fff;padding:4px 8px;border-radius:6px;border:1px solid var(--border);word-break:break-all}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;background:var(--bg)}
+.login .card{width:360px;padding:28px}
+.login h1{font-size:20px;margin:12px 0 4px}
+
+@media print{
+  .topbar,.side,.noprint,.phead .btn{display:none!important}
+  body,.shell{background:#fff} .main{padding:0} .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  .thumb{width:34px;height:34px}
+}
+@media (max-width:900px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:56px;z-index:25;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+  .side.open{transform:none}
+  .hamb{display:block} .logo{min-width:0} .tright{min-width:0} .sync span{display:none}
+  .main{padding:14px 10px 60px}
+  .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login hidden">
+  <div class="card">
+    <div class="logo" style="color:var(--text)"><div class="mark">R</div>rawayi</div>
+    <h1>Log in</h1>
+    <p class="muted" style="margin:0 0 18px">Continue to Rawayi Admin</p>
+    <form id="loginForm">
+      <div class="field"><label>Username</label><input class="inp" id="lu" autocomplete="username" required></div>
+      <div class="field"><label>Password</label><input class="inp" id="lp" type="password" autocomplete="current-password" required></div>
+      <div id="lerr" class="small" style="color:var(--r-tx);margin-bottom:10px"></div>
+      <button class="btn primary" style="width:100%;justify-content:center;height:36px">Log in</button>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div class="topbar">
+    <button class="hamb" onclick="document.querySelector('.side').classList.toggle('open')" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M3 5h14v1.5H3zm0 4.25h14v1.5H3zM3 13.5h14V15H3z"/></svg></button>
+    <div class="logo"><div class="mark">R</div>rawayi <span class="muted hide-m" style="font-weight:450;color:#8a8a8a">admin</span></div>
+    <div class="tsearch hide-m">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="#fff"><path d="M8.5 3a5.5 5.5 0 014.38 8.82l3.65 3.65-1.06 1.06-3.65-3.65A5.5 5.5 0 118.5 3zm0 1.5a4 4 0 100 8 4 4 0 000-8z"/></svg>
+      <input id="gsearch" placeholder="Search orders — number, customer, AWB, product">
+    </div>
+    <div class="tright">
+      <div class="sync" id="syncInfo"></div>
+      <button class="avatar" id="avatar"></button>
+    </div>
+  </div>
+  <div class="shell">
+    <nav class="side" id="side"></nav>
+    <main class="main"><div id="view"></div></main>
+  </div>
+</div>
+<div id="menu" class="menu hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="config.js"></script>
+<script>
+/* The Apps Script URL comes from config.js (same file the delivery tracker already uses). */
+const CFG = window.RAWAYI_CONFIG || {};
+const API_URL = CFG.API_URL || '';
+const REFRESH_MIN = 15;
+const TOKEN_KEY = 'rawayi_tracker_token';   // shared with classic.html, so one login covers both
+
+const DEMO = !/^https:\/\/script\.google\.com/.test(API_URL) || /[?&]demo=1/.test(location.search);
+const S = { token: localStorage.getItem(TOKEN_KEY), user: JSON.parse(localStorage.getItem('rw_user') || 'null'),
+  categories: [], lastSync: null, store: 'https://rawayi.com', adminStore: 'rawayi',
+  orders: { tab: 'all', q: '', category: '', payment: '', from: '', to: '', page: 1 },
+  products: { status: '', q: '', category: '', page: 1 }, aiHistory: [], topOrder: null };
+
+/* ---------------- utilities ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const inr0 = n => '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+const gidNum = g => String(g).split('/').pop();
+const IST = { timeZone: 'Asia/Kolkata' };
+const istDate = d => new Date(d).toLocaleDateString('en-CA', IST);
+function when(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), today = istDate(new Date()), y = istDate(new Date(Date.now() - 864e5)), dd = istDate(d);
+  const t = d.toLocaleTimeString('en-IN', Object.assign({ hour: 'numeric', minute: '2-digit' }, IST)).toLowerCase();
+  if (dd === today) return 'Today at ' + t;
+  if (dd === y) return 'Yesterday at ' + t;
+  return d.toLocaleDateString('en-IN', Object.assign({ day: 'numeric', month: 'short' }, IST)) + ' at ' + t;
+}
+function ago(iso) {
+  if (!iso) return 'never';
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago';
+}
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : '');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hidden'), err ? 6000 : 3000);
+}
+const loading = () => '<div class="loading"><span class="spin"></span></div>';
+const isAdmin = () => S.user && S.user.role === 'admin';
+
+/* Actions handled by Code.gs itself (logins, users). Everything else goes to Admin.gs as "adm.<action>". */
+const CORE = ['login', 'status', 'listUsers', 'createUser', 'resetPassword', 'setRole', 'deleteUser', 'changePassword'];
+async function api(action, payload) {
+  if (DEMO) return Mock.call(action, payload || {});
+  const core = CORE.indexOf(action) >= 0;
+  let r;
+  try {
+    r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({}, payload || {}, { action: core ? action : 'adm.' + action, token: S.token })) });
+  } catch (e) { throw new Error('Could not reach the server. Check your internet connection.'); }
+  let j; try { j = await r.json(); } catch (e) { throw new Error('Server returned an unexpected response. Check the Apps Script deployment.'); }
+  if (!j.ok) {
+    if (j.error === 'SESSION_EXPIRED') { logout(true); throw new Error('Session expired — please log in again.'); }
+    throw new Error(j.error || 'Something went wrong');
+  }
+  return core ? j : j.data;
+}
+const toUser = me => ({ username: me.u, name: me.u, role: me.r === 'admin' ? 'admin' : 'staff' });
+
+/* ---------------- badges ---------------- */
+function bd(text, c, full) { return `<span class="bd ${c}${full ? ' full' : ''}"><i></i>${esc(text)}</span>`; }
+const FUL = { UNFULFILLED: ['Unfulfilled', 'y'], PARTIALLY_FULFILLED: ['Partially fulfilled', 'o'], FULFILLED: ['Fulfilled', 'n', 1],
+  IN_PROGRESS: ['In progress', 'bl'], ON_HOLD: ['On hold', 'o'], SCHEDULED: ['Scheduled', 'bl'], RESTOCKED: ['Restocked', 'n'],
+  PENDING_FULFILLMENT: ['Pending', 'y'], OPEN: ['Unfulfilled', 'y'] };
+const FIN = { PAID: ['Paid', 'n', 1], PENDING: ['Payment pending', 'o'], PARTIALLY_PAID: ['Partially paid', 'o'], REFUNDED: ['Refunded', 'n'],
+  PARTIALLY_REFUNDED: ['Partially refunded', 'n'], VOIDED: ['Voided', 'n'], AUTHORIZED: ['Authorized', 'o'], EXPIRED: ['Expired', 'n'] };
+const DEL = { 'Other': 'n', 'Delivered': 'g', 'In transit': 'bl', 'Out for delivery': 'bl', 'Pickup pending': 'y', 'Not shipped': 'n', 'Failed delivery': 'r',
+  'Stuck': 'o', 'RTO': 'r', 'Cancelled': 'n', 'Lost / damaged': 'r' };
+const PAY = { 'COD': 'o', 'Prepaid': 'g', 'Partially paid': 'bl' };
+const fulB = s => { const f = FUL[s] || [String(s || '').replace(/_/g, ' ').toLowerCase(), 'n']; return bd(f[0], f[1], f[2]); };
+const finB = s => { const f = FIN[s] || [String(s || '').replace(/_/g, ' ').toLowerCase(), 'n']; return bd(f[0], f[1], f[2]); };
+const delB = s => s ? bd(s, DEL[s] || 'n', s === 'Delivered') : '';
+const payB = s => bd(s, PAY[s] || 'n', true);
+const statusB = s => s === 'ACTIVE' ? bd('Active', 'g', 1) : s === 'DRAFT' ? bd('Draft', 'bl', 1) : bd('Archived', 'n', 1);
+const img = (src, cls) => src ? `<img class="thumb ${cls || ''}" src="${esc(src)}" loading="lazy" alt="">` : `<div class="thumb ${cls || ''}"></div>`;
+
+/* ---------------- icons ---------------- */
+const IC = {
+  home: '<path d="M10 2.5l7 5.25V17a1 1 0 01-1 1h-4v-5H8v5H4a1 1 0 01-1-1V7.75L10 2.5z"/>',
+  orders: '<path d="M4 3h12a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1zm1.5 1.5v4h9v-4h-9zm0 5.5v5.5h9V10h-2.25a2.25 2.25 0 01-4.5 0H5.5z"/>',
+  products: '<path d="M10.6 2.2l6.7 2.9c.4.2.7.6.7 1.1v7.6c0 .5-.3.9-.7 1.1l-6.7 2.9a1.5 1.5 0 01-1.2 0L2.7 14.9c-.4-.2-.7-.6-.7-1.1V6.2c0-.5.3-.9.7-1.1l6.7-2.9a1.5 1.5 0 011.2 0zM10 3.6L4.1 6.1 10 8.6l5.9-2.5L10 3.6zm-6.5 3.8v6.3l5.75 2.5V9.9L3.5 7.4zm7.25 8.8l5.75-2.5V7.4l-5.75 2.5v6.3z"/>',
+  collections: '<path d="M3 4a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm1.5.5v4h4v-4h-4zM10 11a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1h-5a1 1 0 01-1-1v-5zm1.5.5v4h4v-4h-4zM3 13.5a3.5 3.5 0 117 0 3.5 3.5 0 01-7 0zm3.5-2a2 2 0 100 4 2 2 0 000-4zM13.5 3a3.5 3.5 0 110 7 3.5 3.5 0 010-7z"/>',
+  analytics: '<path d="M3 17V3h1.5v12.5H17V17H3zm4-3V9h1.5v5H7zm3.5 0V6H12v8h-1.5zM14 14v-3.5h1.5V14H14z"/>',
+  picklist: '<path d="M6 2.5h8V4h2a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1h2V2.5zm1.5 1.5v1h5V4h-5zM4.5 5.5v11h11v-11H14V6.5H6V5.5H4.5zm2.3 4.2l1.1 1.1 2.4-2.4 1.06 1.06-3.46 3.46-2.16-2.16 1.06-1.06zM12 10h2v1.5h-2V10zm-5 3.5h7V15H7v-1.5z"/>',
+  link: '<path d="M8.4 11.6a3 3 0 010-4.24l2.83-2.83a3 3 0 014.24 4.24l-1.06 1.06-1.06-1.06 1.06-1.06a1.5 1.5 0 00-2.12-2.12L9.46 8.42a1.5 1.5 0 000 2.12l-1.06 1.06zm3.2-3.2a3 3 0 010 4.24l-2.83 2.83a3 3 0 01-4.24-4.24l1.06-1.06 1.06 1.06-1.06 1.06a1.5 1.5 0 002.12 2.12l2.83-2.83a1.5 1.5 0 000-2.12l1.06-1.06z"/>',
+  ai: '<path d="M10 2l1.6 4.4L16 8l-4.4 1.6L10 14l-1.6-4.4L4 8l4.4-1.6L10 2zm5.5 9.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2zM4.5 13l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4L2.5 15l1.4-.6.6-1.4z"/>',
+  users: '<path d="M7.5 3a3 3 0 110 6 3 3 0 010-6zm0 1.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM2 15c0-2.5 2.5-4.5 5.5-4.5S13 12.5 13 15v1.5H2V15zm1.6 0h7.8c-.2-1.4-1.8-3-3.9-3s-3.7 1.6-3.9 3zm10.4-6.5a2.5 2.5 0 110-5v1.5a1 1 0 100 2v1.5zM15 11c1.8.3 3 1.9 3 3.9v1.6h-3.5V15H16.5c0-1.2-.8-2.3-1.9-2.5L15 11z"/>',
+  pack: '<path d="M10 2l7.5 3.3v9.4L10 18l-7.5-3.3V5.3L10 2zm0 1.6L4.9 5.8 10 8l5.1-2.2L10 3.6zM4 7v6.7l5.25 2.3V9.3L4 7zm6.75 9l5.25-2.3V7l-5.25 2.3V16z"/>',
+  returns: '<path d="M8 4.5L4 8.5l4 4 1.06-1.06-2.2-2.19H13a2.5 2.5 0 010 5h-2V16h2a4 4 0 000-8H6.86l2.2-2.19L8 4.5z"/>',
+  exchange: '<path d="M13.5 3l3.5 3.5-3.5 3.5-1.06-1.06 1.69-1.69H4V5.75h10.13l-1.69-1.69L13.5 3zm-7 7l1.06 1.06-1.69 1.69H16v1.5H5.87l1.69 1.69L6.5 17 3 13.5 6.5 10z"/>',
+  ndr: '<path d="M10 2.5a7.5 7.5 0 110 15 7.5 7.5 0 010-15zm0 1.5a6 6 0 100 12 6 6 0 000-12zm-.75 2.5h1.5v4.5h-1.5V6.5zm0 5.75h1.5v1.5h-1.5v-1.5z"/>',
+  ext: '<path d="M11 3h6v6h-1.5V5.56l-6.47 6.47-1.06-1.06 6.47-6.47H11V3zM4.5 5H9v1.5H4.5v9h9V11H15v4.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 013 15.5v-9A1.5 1.5 0 014.5 5z"/>'
+};
+const icon = (k, s) => `<svg viewBox="0 0 20 20" fill="currentColor" width="${s || 18}" height="${s || 18}">${IC[k]}</svg>`;
+
+/* ---------------- shell ---------------- */
+function renderSide() {
+  const hp = location.hash.replace(/^#\//, '').split('/'), r = hp[0] || 'orders', rr = r === 'classic' ? 'classic/' + (hp[1] || '') : r;
+  const n = (k, label, ic, extra) => `<a class="nav ${rr === k ? 'active' : ''}" href="#/${k}">${icon(ic)}${label}${extra || ''}</a>`;
+  const cats = S.categories.map(c => `<a class="nav sub ${r === 'orders' && S.orders.category === c ? 'active' : ''}" href="#/orders" data-cat="${esc(c)}">${esc(c)}</a>`).join('');
+  $('#side').innerHTML =
+    n('orders', 'Orders', 'orders', S.unfulfilled ? `<span class="cnt">${S.unfulfilled}</span>` : '') +
+    n('ndr', 'NDR', 'ndr', S.ndrOpen ? `<span class="cnt" style="background:var(--r-bg);color:var(--r-tx)">${S.ndrOpen}</span>` : '') +
+    `<div class="sect">Collection type</div>${cats}` +
+    `<div class="sect">Delivery tracker</div>` +
+    (isAdmin() ? n('classic/pack', 'Packed by', 'pack') : '') + n('classic/returns', 'Customer returns', 'returns') + n('classic/exchange', 'Exchanges', 'exchange') +
+    `<div class="sect">Store</div>` +
+    n('products', 'Products', 'products') + n('collections', 'Collections', 'collections') + n('analytics', 'Analytics', 'analytics') +
+    `<div class="sect">Operations</div>` +
+    n('picklist', 'Picklist', 'picklist') + n('links', 'Creative links', 'link') + n('ai', 'Sale recommendations', 'ai') +
+    (isAdmin() ? `<div class="sect">Settings</div>` + n('users', 'Users', 'users') : '');
+  $('#side').querySelectorAll('[data-cat]').forEach(a => a.onclick = () => {
+    S.orders.category = S.orders.category === a.dataset.cat ? '' : a.dataset.cat; S.orders.page = 1;
+    if (location.hash === '#/orders') route(); });
+  $('#side').querySelectorAll('a').forEach(a => a.addEventListener('click', () => $('#side').classList.remove('open')));
+}
+function renderSync() {
+  $('#syncInfo').innerHTML = `<span class="dot"></span><span>Synced ${ago(S.lastSync)}</span>` +
+    (isAdmin() ? ` <button class="btn sm" style="background:#303030;color:#fff;box-shadow:none" id="syncBtn">Sync now</button>` : '');
+  const b = $('#syncBtn');
+  if (b) b.onclick = async () => {
+    b.disabled = true; b.innerHTML = '<span class="spin" style="width:12px;height:12px"></span>';
+    try { const r = await api('syncNow'); S.lastSync = r.lastSync; toast('Synced with Shopify'); route(); }
+    catch (e) { toast(e.message, 1); } finally { renderSync(); }
+  };
+}
+
+$('#avatar').onclick = e => {
+  e.stopPropagation();
+  const m = $('#menu');
+  m.innerHTML = `<div><div class="b">${esc(S.user.name)}</div><div class="small muted">${esc(S.user.username)} · ${esc(S.user.role)}</div></div>
+    <div class="mi" onclick="window.open('https://admin.shopify.com/store/${S.adminStore}','_blank')">Open Shopify admin</div>
+    <div class="mi" onclick="changeMyPassword()">Change my password</div>
+    <div class="mi" onclick="location.href='classic.html'">Open classic tracker</div>
+    <div class="mi" onclick="logout()">Log out</div>`;
+  m.classList.toggle('hidden');
+};
+document.addEventListener('click', () => $('#menu').classList.add('hidden'));
+$('#gsearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { S.orders.q = e.target.value.trim(); S.orders.tab = 'all'; S.orders.page = 1;
+    if (location.hash !== '#/orders') location.hash = '#/orders'; else route(); }
+});
+
+/* ---------------- auth ---------------- */
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); $('#lerr').textContent = '';
+  try {
+    const r = await api('login', { username: $('#lu').value, password: $('#lp').value });
+    S.token = r.token; S.user = toUser(r.me);
+    localStorage.setItem(TOKEN_KEY, r.token); localStorage.setItem('rw_user', JSON.stringify(S.user));
+    boot();
+  } catch (err) { $('#lerr').textContent = err.message; }
+};
+async function changeMyPassword() {
+  const oldPassword = prompt('Current password'); if (!oldPassword) return;
+  const newPassword = prompt('New password (at least 6 characters)'); if (!newPassword) return;
+  try { const r = await api('changePassword', { oldPassword, newPassword }); S.token = r.token; localStorage.setItem(TOKEN_KEY, r.token); toast('Password changed'); }
+  catch (e) { toast(e.message, 1); }
+}
+window.addEventListener('message', e => { if (e.data === 'rawayi-logout') logout(true); });
+function logout(silent) {
+  try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('rw_user'); localStorage.removeItem('rawayi_cache_v1'); } catch (e) {}
+  S.token = null; S.user = null;
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+}
+async function boot() {
+  if (!S.token) { $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); return; }
+  try {
+    const me = await api('me');
+    S.user = me.user; S.categories = me.categories; S.lastSync = me.lastSync; S.store = me.store; S.adminStore = me.adminStore;
+  } catch (e) { return; }
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#avatar').textContent = (S.user.name || S.user.username).slice(0, 2).toUpperCase();
+  renderSync();
+  if (!location.hash) location.hash = '#/orders'; else route();
+}
+setInterval(() => { if (S.token) renderSync(); }, 60000);
+setInterval(autoRefresh, REFRESH_MIN * 60000);
+async function autoRefresh() {
+  if (!S.token) return;
+  try {
+    const me = await api('me'); S.lastSync = me.lastSync; renderSync();
+    const r = location.hash.split('/');
+    if (r[1] === 'orders' && !r[2]) {
+      const before = S.topOrder; await viewOrders(true);
+      if (before && S.topOrder && S.topOrder !== before) toast('New orders arrived');
+    }
+  } catch (e) {}
+}
+
+/* ---------------- router ---------------- */
+window.addEventListener('hashchange', route);
+function route() {
+  const p = location.hash.replace(/^#\//, '').split('/');
+  renderSide();
+  window.scrollTo(0, 0);
+  const v = { orders: () => p[1] ? viewOrder(p[1]) : viewOrders(), products: () => p[1] ? viewProduct(p[1]) : viewProducts(),
+    collections: () => p[1] ? viewCollection(p[1]) : viewCollections(), analytics: viewAnalytics, ndr: viewNdr, picklist: viewPicklist,
+    links: viewLinks, ai: viewAI, users: viewUsers, classic: () => viewClassic(p[1]) }[p[0]] || viewOrders;
+  v();
+}
+const V = html => { $('#view').innerHTML = html; $('.main').classList.toggle('flush', false); };
+
+/* Packing, Customer returns and Exchanges are the delivery tracker's own screens (classic.html), shown inside this app. */
+const CLASSIC = { pack: 'Packed by', returns: 'Customer returns', exchange: 'Exchanges' };
+function viewClassic(which) {
+  which = CLASSIC[which] ? which : 'exchange';
+  if (DEMO) return V(`<div class="page"><div class="phead"><h1>${CLASSIC[which]}</h1></div><div class="card"><div class="empty">This screen opens the delivery tracker's ${CLASSIC[which]} page once the app is connected (it isn't shown with demo data).</div></div></div>`);
+  $('#view').innerHTML = `<iframe class="classic" src="classic.html?embed=${which}" title="${CLASSIC[which]}"></iframe>`;
+  $('.main').classList.add('flush');
+}
+
+/* ============================ ORDERS ============================ */
+const OTABS = [['all', 'All'], ['unfulfilled', 'Unfulfilled'], ['notshipped', 'Not shipped'], ['pickup', 'Pickup pending'], ['transit', 'In transit'],
+  ['ofd', 'Out for delivery'], ['delivered', 'Delivered'], ['failed', 'Failed delivery'], ['stuck', 'Stuck'], ['lost', 'Lost / damaged'], ['rto', 'RTO'],
+  ['cancelled', 'Cancelled'], ['other', 'Other']];
+
+async function viewOrders(quiet) {
+  const f = S.orders;
+  if (!quiet) V(`<div class="page"><div class="phead"><h1>Orders</h1></div><div class="card">${loading()}</div></div>`);
+  let d;
+  try { d = await api('orders', f); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  if (location.hash.replace(/^#\//, '').split('/')[0] !== 'orders') return;
+  S.lastSync = d.lastSync; renderSync();
+  if (f.tab === 'all' && f.page === 1 && d.rows[0]) S.topOrder = d.rows[0].name;
+  if (!f.category && !f.q && !f.payment && !f.from && !f.to) { S.unfulfilled = d.counts.unfulfilled; renderSide(); }
+  const pages = Math.max(1, Math.ceil(d.total / d.pageSize));
+  V(`<div class="page">
+    <div class="phead"><h1>Orders</h1>${f.category ? `<span class="chip">${esc(f.category)} <button onclick="S.orders.category='';S.orders.page=1;route()">×</button></span>` : ''}
+      <div class="sp"></div><span class="muted small">Auto-refreshes every ${REFRESH_MIN} min</span>
+      <button class="btn" onclick="viewOrders()">Refresh</button></div>
+    <div class="card">
+      <div class="tabs">${OTABS.map(t => `<div class="tab ${f.tab === t[0] ? 'active' : ''}" data-tab="${t[0]}">${t[1]}<span class="n">${d.counts[t[0]] || 0}</span></div>`).join('')}</div>
+      <div class="filters">
+        <input class="inp q" id="oq" placeholder="Search order, customer, AWB, city, product" value="${esc(f.q)}">
+        <select class="inp" id="ocat"><option value="">All collection types</option>${S.categories.map(c => `<option ${f.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        <select class="inp" id="opay"><option value="">All payments</option>${['Prepaid', 'COD', 'Partially paid'].map(c => `<option ${f.payment === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <input class="inp" type="date" id="ofrom" value="${esc(f.from)}" title="From">
+        <input class="inp" type="date" id="oto" value="${esc(f.to)}" title="To">
+        ${(f.q || f.category || f.payment || f.from || f.to) ? '<button class="btn plain" id="oclear">Clear</button>' : ''}
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th class="num">Total</th><th>Payment</th><th>Fulfillment</th><th>Delivery</th><th class="hide-m">Packed by</th><th class="num">Items</th><th class="hide-m">Collection type</th></tr></thead>
+        <tbody>${d.rows.length ? d.rows.map(o => `<tr class="click" data-id="${gidNum(o.id)}">
+          <td class="b">${esc(o.name)}${o.cancelled ? ' <span class="small muted">cancelled</span>' : ''}</td>
+          <td class="muted">${when(o.createdAt)}</td>
+          <td>${esc(o.customer)}<div class="small muted">${esc(o.city)}</div></td>
+          <td class="num">${inr(o.total)}</td>
+          <td>${payB(o.payment)}</td>
+          <td>${fulB(o.fulfillment)}</td>
+          <td>${delB(o.delivery)}${o.awb ? `<div class="small muted">${esc(o.courier)} ${esc(o.awb)}</div>` : ''}${o.location ? `<div class="small muted">📍 ${esc(o.location)}</div>` : ''}</td>
+          <td class="hide-m small">${o.packedBy ? esc(o.packedBy) : '<span class="muted">—</span>'}</td>
+          <td class="num">${o.items}</td>
+          <td class="hide-m small muted">${esc(String(o.categories || '').split('|').filter(Boolean).join(', '))}</td></tr>`).join('')
+          : `<tr><td colspan="10"><div class="empty">No orders found</div></td></tr>`}</tbody>
+      </table></div>
+      <div class="pager"><button class="btn sm" ${f.page <= 1 ? 'disabled' : ''} id="oprev">‹</button>
+        <span class="muted small" style="align-self:center">Page ${f.page} of ${pages} · ${d.total} orders</span>
+        <button class="btn sm" ${f.page >= pages ? 'disabled' : ''} id="onext">›</button></div>
+    </div></div>`);
+  document.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => { f.tab = t.dataset.tab; f.page = 1; viewOrders(); });
+  document.querySelectorAll('tr[data-id]').forEach(t => t.onclick = () => location.hash = '#/orders/' + t.dataset.id);
+  const set = (k, v) => { f[k] = v; f.page = 1; viewOrders(); };
+  $('#oq').onkeydown = e => { if (e.key === 'Enter') set('q', e.target.value.trim()); };
+  $('#ocat').onchange = e => set('category', e.target.value);
+  $('#opay').onchange = e => set('payment', e.target.value);
+  $('#ofrom').onchange = e => set('from', e.target.value);
+  $('#oto').onchange = e => set('to', e.target.value);
+  if ($('#oclear')) $('#oclear').onclick = () => { Object.assign(f, { q: '', category: '', payment: '', from: '', to: '', page: 1 }); $('#gsearch').value = ''; viewOrders(); };
+  $('#oprev').onclick = () => { f.page--; viewOrders(); };
+  $('#onext').onclick = () => { f.page++; viewOrders(); };
+}
+
+async function viewOrder(num) {
+  V(`<div class="page narrow">${loading()}</div>`);
+  let o;
+  try { o = await api('order', { id: 'gid://shopify/Order/' + num }); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  const lines = o.lines || [], tags = String(o.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+  const sub = lines.reduce((s, l) => s + l.qty * l.price, 0);
+  const open = !o.cancelledAt && ['UNFULFILLED', 'PARTIALLY_FULFILLED', 'IN_PROGRESS'].indexOf(o.fulfillment) >= 0;
+  V(`<div class="page narrow">
+    <div class="phead"><button class="back" onclick="history.length>1?history.back():location.hash='#/orders'">←</button>
+      <h1>${esc(o.name)}</h1>${finB(o.financial)} ${fulB(o.fulfillment)} ${delB(o.delivery)}
+      <div class="sp"></div><a class="btn" href="${o.adminUrl}" target="_blank">${icon('ext', 14)} Shopify</a></div>
+    <div class="muted" style="margin:-10px 0 14px 38px">${when(o.createdAt)}${o.cancelledAt ? ' · <b style="color:var(--r-tx)">Cancelled</b>' : ''}</div>
+    <div class="grid2">
+      <div>
+        <div class="card"><div class="pad">
+          <div class="row" style="margin-bottom:10px">${fulB(o.fulfillment)}</div>
+          <table>${lines.map(l => `<tr><td style="width:56px">${img(l.img)}</td>
+            <td><div class="b">${esc(l.title)}</div><div class="small muted">${esc(l.size)}${l.sku ? ' · SKU ' + esc(l.sku) : ''}</div>
+            ${l.cur < l.qty ? `<div class="small" style="color:var(--r-tx)">${l.qty - l.cur} removed</div>` : ''}</td>
+            <td class="num muted">${inr(l.price)} × ${l.cur}</td><td class="num">${inr(l.price * l.cur)}</td></tr>`).join('')}</table>
+          ${open && isAdmin() ? `<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="fulBtn">Mark as fulfilled</button></div>
+          <div id="fulForm" class="hidden" style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+            <div class="row"><div class="field" style="flex:1"><label>AWB / tracking number</label><input class="inp" id="fawb"></div>
+              <div class="field" style="flex:1"><label>Courier</label><input class="inp" id="fcour" placeholder="e.g. Delhivery"></div></div>
+            <label class="row small" style="margin-bottom:10px"><input type="checkbox" id="fnot"> Send shipping email to customer</label>
+            <div class="row" style="justify-content:flex-end"><button class="btn" onclick="$('#fulForm').classList.add('hidden')">Cancel</button><button class="btn primary" id="fulGo">Fulfill items</button></div>
+          </div>` : ''}
+        </div></div>
+        <div class="card"><div class="pad">
+          <div class="row" style="margin-bottom:10px">${finB(o.financial)} ${payB(o.payment)}</div>
+          <table><tr><td class="muted">Subtotal</td><td class="num">${inr(sub)}</td></tr>
+          <tr><td class="b">Total</td><td class="num b">${inr(o.total)}</td></tr></table>
+          <div class="small muted" style="margin-top:6px">Total includes shipping, discounts and taxes as charged in Shopify.</div>
+        </div></div>
+        <div class="card"><div class="pad"><h2>Shipment</h2>
+          ${(o.fulfillments || []).length || o.awb ? `<table>
+            <tr><td class="muted">Delivery status</td><td>${delB(o.delivery)} <span class="small muted">${esc(o.deliveryRaw)}</span></td></tr>
+            ${o.ndrReason ? `<tr><td class="muted">NDR reason</td><td>${esc(o.ndrReason)} <a class="small" href="#/ndr">Open NDR →</a></td></tr>` : ''}
+            <tr><td class="muted">Courier</td><td>${esc(o.courier) || '—'}</td></tr>
+            <tr><td class="muted">AWB</td><td>${esc(o.awb) || '—'}</td></tr>
+            <tr><td class="muted">Last location</td><td>${esc(o.location) || '—'}</td></tr>
+            <tr><td class="muted">Packed by</td><td>${o.packedBy ? esc(o.packedBy) + ' <span class="small muted">' + esc(o.packedAt) + '</span>' : '—'}</td></tr>
+            <tr><td class="muted">Shipped</td><td>${when(o.shippedAt) || '—'}</td></tr></table>` : '<div class="muted">Not shipped yet</div>'}
+        </div></div>
+      </div>
+      <div>
+        <div class="card"><div class="pad"><h2>Notes</h2>
+          <textarea class="inp" id="onote" style="font-family:inherit;font-size:13px;min-height:70px" placeholder="No notes">${esc(o.note)}</textarea>
+          <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" id="noteSave">Save note</button></div></div></div>
+        <div class="card"><div class="pad"><h2>Customer</h2>
+          <div class="b">${esc(o.customer)}</div><div class="muted">${esc([o.city, o.state, o.zip].filter(Boolean).join(', '))}</div></div></div>
+        <div class="card"><div class="pad"><h2>Tags</h2>
+          <div>${tags.map(t => `<span class="chip">${esc(t)} <button data-rm="${esc(t)}">×</button></span>`).join('') || '<span class="muted">No tags</span>'}</div>
+          <div class="row" style="margin-top:8px"><input class="inp" id="otag" placeholder="Add tag" style="flex:1"><button class="btn sm" id="tagAdd">Add</button></div></div></div>
+        <div class="card"><div class="pad"><h2>Collection type</h2>
+          ${String(o.categories || '').split('|').filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('') || '<span class="muted">—</span>'}</div></div>
+      </div>
+    </div></div>`);
+  const id = o.id, reload = () => viewOrder(num);
+  const run = async (btn, fn, msg) => { btn.disabled = true; try { await fn(); toast(msg); reload(); } catch (e) { toast(e.message, 1); btn.disabled = false; } };
+  $('#noteSave').onclick = e => run(e.target, () => api('orderNote', { id: id, note: $('#onote').value }), 'Note saved');
+  $('#tagAdd').onclick = e => { const t = $('#otag').value.trim(); if (t) run(e.target, () => api('orderTags', { id: id, add: t.split(',').map(x => x.trim()).filter(Boolean) }), 'Tag added'); };
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => run(b, () => api('orderTags', { id: id, remove: [b.dataset.rm] }), 'Tag removed'));
+  if ($('#fulBtn')) {
+    $('#fulBtn').onclick = () => $('#fulForm').classList.remove('hidden');
+    $('#fulGo').onclick = e => { if (confirm('Mark ' + o.name + ' as fulfilled in Shopify?')) run(e.target, () => api('orderFulfill', { id: id, awb: $('#fawb').value.trim(), courier: $('#fcour').value.trim(), notify: $('#fnot').checked }), 'Order fulfilled'); };
+  }
+}
+
+/* ============================ PRODUCTS ============================ */
+async function viewProducts() {
+  const f = S.products;
+  V(`<div class="page"><div class="phead"><h1>Products</h1></div><div class="card">${loading()}</div></div>`);
+  let d;
+  try { d = await api('products', f); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  const pages = Math.max(1, Math.ceil(d.total / d.pageSize));
+  const T = [['', 'All', d.counts.all], ['ACTIVE', 'Active', d.counts.ACTIVE], ['DRAFT', 'Draft', d.counts.DRAFT], ['ARCHIVED', 'Archived', d.counts.ARCHIVED]];
+  V(`<div class="page">
+    <div class="phead"><h1>Products</h1><div class="sp"></div><a class="btn" href="https://admin.shopify.com/store/${S.adminStore}/products/new" target="_blank">Add product in Shopify</a></div>
+    <div class="card">
+      <div class="tabs">${T.map(t => `<div class="tab ${f.status === t[0] ? 'active' : ''}" data-st="${t[0]}">${t[1]}<span class="n">${t[2] || 0}</span></div>`).join('')}</div>
+      <div class="filters"><input class="inp q" id="pq" placeholder="Search products" value="${esc(f.q)}">
+        <select class="inp" id="pcat"><option value="">All collection types</option>${S.categories.map(c => `<option ${f.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="tw"><table><thead><tr><th>Product</th><th>Status</th><th>Inventory</th><th class="num">Price</th><th class="hide-m">Collection type</th></tr></thead>
+      <tbody>${d.rows.map(p => `<tr class="click" data-id="${gidNum(p.id)}">
+        <td><div class="pcell">${img(p.image)}<span class="b">${esc(p.title)}</span></div></td>
+        <td>${statusB(p.status)}</td>
+        <td><span style="${p.inventory <= 0 ? 'color:var(--r-tx)' : ''}">${p.inventory} in stock</span> <span class="muted">for ${p.variants} variants</span>
+          ${p.outOfStock && p.inventory > 0 ? `<div class="small" style="color:var(--o-tx)">${p.outOfStock} sizes out</div>` : ''}</td>
+        <td class="num">${inr(p.price)}${p.compareAt ? `<div class="small muted" style="text-decoration:line-through">${inr(p.compareAt)}</div>` : ''}</td>
+        <td class="hide-m small muted">${esc(String(p.categories || '').split('|').filter(Boolean).join(', '))}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">No products found</div></td></tr>'}</tbody></table></div>
+      <div class="pager"><button class="btn sm" ${f.page <= 1 ? 'disabled' : ''} id="pprev">‹</button>
+        <span class="muted small" style="align-self:center">Page ${f.page} of ${pages} · ${d.total} products</span>
+        <button class="btn sm" ${f.page >= pages ? 'disabled' : ''} id="pnext">›</button></div>
+    </div></div>`);
+  document.querySelectorAll('[data-st]').forEach(t => t.onclick = () => { f.status = t.dataset.st; f.page = 1; viewProducts(); });
+  document.querySelectorAll('tr[data-id]').forEach(t => t.onclick = () => location.hash = '#/products/' + t.dataset.id);
+  $('#pq').onkeydown = e => { if (e.key === 'Enter') { f.q = e.target.value.trim(); f.page = 1; viewProducts(); } };
+  $('#pcat').onchange = e => { f.category = e.target.value; f.page = 1; viewProducts(); };
+  $('#pprev').onclick = () => { f.page--; viewProducts(); };
+  $('#pnext').onclick = () => { f.page++; viewProducts(); };
+}
+
+async function viewProduct(num) {
+  V(`<div class="page narrow">${loading()}</div>`);
+  let p;
+  try { p = await api('product', { id: 'gid://shopify/Product/' + num }); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  const ro = !isAdmin() ? 'disabled' : '';
+  V(`<div class="page narrow">
+    <div id="sbar" class="savebar hidden noprint"><b>Unsaved product changes</b><div class="sp"></div><button class="btn" id="pdisc">Discard</button><button class="btn primary" style="background:#fff;color:#000" id="psave">Save</button></div>
+    <div class="phead"><button class="back" onclick="history.length>1?history.back():location.hash='#/products'">←</button><h1>${esc(p.title)}</h1>${statusB(p.status)}
+      <div class="sp"></div><a class="btn" href="${p.url}" target="_blank">View</a><a class="btn" href="${p.adminUrl}" target="_blank">${icon('ext', 14)} Shopify</a></div>
+    ${!isAdmin() ? '<div class="card"><div class="pad muted">You have view-only access. Ask an admin to make changes.</div></div>' : ''}
+    <div class="grid2"><div>
+      <div class="card"><div class="pad">
+        <div class="field"><label>Title</label><input class="inp" data-k="title" value="${esc(p.title)}" ${ro}></div>
+        <div class="field"><label>Description (HTML)</label><textarea class="inp" data-k="descriptionHtml" rows="8" ${ro}>${esc(p.descriptionHtml)}</textarea></div>
+      </div></div>
+      <div class="card"><div class="pad" style="padding-bottom:4px"><h2>Variants</h2></div>
+        <div class="tw"><table><thead><tr><th>Size</th><th>SKU</th><th class="num">Price</th><th class="num">Compare-at</th><th class="num">Available</th></tr></thead>
+        <tbody>${p.variants.map((v, i) => `<tr><td class="b">${esc(v.title)}</td>
+          <td><input class="inp" style="min-width:130px" data-v="${i}" data-f="sku" value="${esc(v.sku)}" ${ro}></td>
+          <td class="num"><input class="inp" style="width:90px;text-align:right" data-v="${i}" data-f="price" value="${esc(v.price)}" ${ro}></td>
+          <td class="num"><input class="inp" style="width:90px;text-align:right" data-v="${i}" data-f="compareAtPrice" value="${esc(v.compareAtPrice)}" ${ro}></td>
+          <td class="num"><input class="inp" type="number" style="width:80px;text-align:right" data-v="${i}" data-f="available" value="${v.available === null ? '' : v.available}" ${ro}></td></tr>`).join('')}</tbody></table></div>
+      </div>
+    </div><div>
+      <div class="card"><div class="pad"><h2>Status</h2>
+        <select class="inp" data-k="status" ${ro}>${['ACTIVE', 'DRAFT', 'ARCHIVED'].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s[0] + s.slice(1).toLowerCase()}</option>`).join('')}</select></div></div>
+      <div class="card"><div class="pad">${p.image ? `<img src="${esc(p.image)}" style="width:100%;border-radius:8px;display:block">` : '<div class="muted">No image</div>'}</div></div>
+      <div class="card"><div class="pad"><h2>Product organization</h2>
+        <div class="field"><label>Type</label><input class="inp" data-k="productType" value="${esc(p.productType)}" ${ro}></div>
+        <div class="field"><label>Tags <span class="muted small">(comma separated)</span></label><textarea class="inp" data-k="tags" style="font-family:inherit;font-size:13px;min-height:60px" ${ro}>${esc((p.tags || []).join(', '))}</textarea></div>
+        <div class="field"><label>Collections</label><div>${p.collections.map(c => `<span class="chip">${esc(c)}</span>`).join('') || '<span class="muted">None</span>'}</div></div>
+      </div></div>
+    </div></div></div>`);
+  const draft = JSON.parse(JSON.stringify(Object.assign({}, p, { tags: (p.tags || []).join(', ') })));
+  const show = () => $('#sbar').classList.remove('hidden');
+  document.querySelectorAll('[data-k]').forEach(el => el.oninput = () => { draft[el.dataset.k] = el.value; show(); });
+  document.querySelectorAll('[data-v]').forEach(el => el.oninput = () => { draft.variants[el.dataset.v][el.dataset.f] = el.value; show(); });
+  $('#pdisc').onclick = () => viewProduct(num);
+  $('#psave').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = 'Saving…';
+    try { await api('productSave', { product: draft }); toast('Product saved to Shopify'); viewProduct(num); }
+    catch (err) { toast(err.message, 1); e.target.disabled = false; e.target.textContent = 'Save'; }
+  };
+}
+
+/* ============================ COLLECTIONS ============================ */
+const SORTS = { MANUAL: 'Manual', BEST_SELLING: 'Best selling', ALPHA_ASC: 'Title A–Z', ALPHA_DESC: 'Title Z–A', PRICE_ASC: 'Price low–high',
+  PRICE_DESC: 'Price high–low', CREATED: 'Oldest first', CREATED_DESC: 'Newest first' };
+async function viewCollections() {
+  V(`<div class="page"><div class="phead"><h1>Collections</h1></div><div class="card">${loading()}</div></div>`);
+  let list;
+  try { list = await api('collections', {}); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  const draw = q => {
+    const rows = list.filter(c => !q || c.title.toLowerCase().includes(q) || c.handle.includes(q));
+    $('#ctb').innerHTML = rows.map(c => `<tr class="click" data-id="${gidNum(c.id)}"><td><div class="pcell">${img(c.image)}<span class="b">${esc(c.title)}</span></div></td>
+      <td class="num">${c.count}</td><td class="muted">${SORTS[c.sortOrder] || c.sortOrder}</td><td class="hide-m small muted">/${esc(c.handle)}</td></tr>`).join('') || '<tr><td colspan="4"><div class="empty">No collections</div></td></tr>';
+    document.querySelectorAll('#ctb tr[data-id]').forEach(t => t.onclick = () => location.hash = '#/collections/' + t.dataset.id);
+  };
+  V(`<div class="page"><div class="phead"><h1>Collections</h1><div class="sp"></div><a class="btn primary" href="#/links">Create creative link</a></div>
+    <div class="card"><div class="filters"><input class="inp q" id="cq" placeholder="Search collections"></div>
+    <div class="tw"><table><thead><tr><th>Title</th><th class="num">Products</th><th>Sort</th><th class="hide-m">Handle</th></tr></thead><tbody id="ctb"></tbody></table></div></div></div>`);
+  draw('');
+  $('#cq').oninput = e => draw(e.target.value.trim().toLowerCase());
+}
+
+async function viewCollection(num) {
+  V(`<div class="page narrow">${loading()}</div>`);
+  let c;
+  try { c = await api('collection', { id: 'gid://shopify/Collection/' + num }); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  let order = c.products.slice(), dirty = false;
+  const admin = isAdmin();
+  V(`<div class="page narrow">
+    <div id="sbar" class="savebar hidden"><b>Product order changed</b><div class="sp"></div><button class="btn" id="cdisc">Discard</button><button class="btn" style="background:#fff;color:#000" id="csave">Save order</button></div>
+    <div class="phead"><button class="back" onclick="history.length>1?history.back():location.hash='#/collections'">←</button><h1>${esc(c.title)}</h1>
+      <div class="sp"></div><a class="btn" href="${c.url}" target="_blank">View</a><a class="btn" href="${c.adminUrl}" target="_blank">${icon('ext', 14)} Shopify</a></div>
+    <div class="card"><div class="filters" style="justify-content:space-between">
+      <span class="b">${c.count} products</span>
+      <span class="row"><span class="muted">Sort</span><select class="inp" id="csort" ${admin ? '' : 'disabled'}>${Object.keys(SORTS).map(k => `<option value="${k}" ${c.sortOrder === k ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></span></div>
+      ${admin ? `<div class="small muted" style="padding:8px 12px;border-bottom:1px solid var(--border)">Drag rows, or use ↑ ↓ and “Top”, then save. Saving switches the collection to manual sort.</div>` : ''}
+      <div class="tw"><table><tbody id="cpt"></tbody></table></div></div></div>`);
+  const draw = () => {
+    $('#cpt').innerHTML = order.map((p, i) => `<tr draggable="${admin}" data-i="${i}">
+      <td style="width:30px">${admin ? '<span class="drag">⋮⋮</span>' : ''}</td><td style="width:34px" class="muted">${i + 1}</td>
+      <td><div class="pcell">${img(p.image)}<div><div class="b">${esc(p.title)}</div><div class="small muted">${p.inventory} in stock</div></div></div></td>
+      <td>${statusB(p.status)}</td>
+      <td class="num" style="white-space:nowrap">${admin ? `<button class="btn sm" data-top="${i}">Top</button> <button class="btn sm" data-up="${i}">↑</button> <button class="btn sm" data-dn="${i}">↓</button>` : ''}</td></tr>`).join('');
+    const mv = (from, to) => { if (to < 0 || to >= order.length) return; const [x] = order.splice(from, 1); order.splice(to, 0, x); dirty = true; $('#sbar').classList.remove('hidden'); draw(); };
+    document.querySelectorAll('[data-top]').forEach(b => b.onclick = () => mv(+b.dataset.top, 0));
+    document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up - 1));
+    document.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn + 1));
+    let dragI = null;
+    document.querySelectorAll('#cpt tr').forEach(tr => {
+      tr.ondragstart = () => { dragI = +tr.dataset.i; tr.classList.add('dragging'); };
+      tr.ondragend = () => tr.classList.remove('dragging');
+      tr.ondragover = e => { e.preventDefault(); tr.classList.add('over'); };
+      tr.ondragleave = () => tr.classList.remove('over');
+      tr.ondrop = e => { e.preventDefault(); tr.classList.remove('over'); if (dragI !== null) mv(dragI, +tr.dataset.i); };
+    });
+  };
+  draw();
+  $('#cdisc').onclick = () => viewCollection(num);
+  $('#csave').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = 'Saving…';
+    try { await api('collectionReorder', { id: c.id, productIds: order.map(p => p.id) }); toast('Order saved to Shopify'); viewCollection(num); }
+    catch (err) { toast(err.message, 1); e.target.disabled = false; e.target.textContent = 'Save order'; }
+  };
+  $('#csort').onchange = async e => {
+    try { await api('collectionSort', { id: c.id, sortOrder: e.target.value }); toast('Sort updated'); viewCollection(num); } catch (err) { toast(err.message, 1); }
+  };
+}
+
+/* ============================ ANALYTICS ============================ */
+const AN = { date: '', category: '', slowDays: 10 };
+async function viewAnalytics() {
+  V(`<div class="page"><div class="phead"><h1>Analytics</h1></div><div class="card">${loading()}</div></div>`);
+  let a;
+  try { a = await api('analytics', { date: AN.date, category: AN.category }); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  const k = a.kpi;
+  const trend = e => !e.prevRank ? '<span class="new">NEW</span>' : e.prevRank > e._r ? `<span class="up">▲ ${e.prevRank - e._r}</span>` :
+    e.prevRank < e._r ? `<span class="down">▼ ${e._r - e.prevRank}</span>` : '<span class="muted small">=</span>';
+  a.best[0].forEach((e, i) => e._r = i + 1);
+  const bestCard = (title, sub, list, withTrend) => `<div class="card"><div class="pad" style="padding-bottom:6px"><h2 style="margin:0">${title}</h2><div class="small muted">${sub}</div></div>
+    <table>${list.slice(0, 15).map((e, i) => `<tr><td style="width:30px"><span class="rank">${i + 1}</span></td>
+      <td><div class="pcell">${img(e.img)}<div><div class="b" style="font-size:12px">${e.url ? `<a href="${esc(e.url)}" target="_blank" style="color:inherit">${esc(e.title)}</a>` : esc(e.title)}</div>
+      <div class="small muted">${e.stock !== undefined ? e.stock + ' in stock' : ''}${withTrend ? ' · ' + trend(e) : ''}</div></div></div></td>
+      <td class="num b">${e.units}</td></tr>`).join('') || '<tr><td><div class="empty">No sales</div></td></tr>'}</table></div>`;
+  const slow = a.slow.filter(p => p.sortDays >= AN.slowDays);
+  V(`<div class="page">
+    <div class="phead"><h1>Analytics</h1><div class="sp"></div>
+      <select class="inp" id="acat" style="width:auto"><option value="">All collection types</option>${S.categories.map(c => `<option ${AN.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <input class="inp" type="date" id="adate" style="width:auto" value="${a.day}"></div>
+    <div class="card"><div class="kpis">
+      <div class="kpi"><div class="l">Orders</div><div class="v">${k.orders}</div></div>
+      <div class="kpi"><div class="l">Sales</div><div class="v">${inr0(k.revenue)}</div></div>
+      <div class="kpi"><div class="l">Avg order value</div><div class="v">${k.orders ? inr0(k.revenue / k.orders) : '—'}</div></div>
+      <div class="kpi"><div class="l">Units sold</div><div class="v">${k.units}</div></div>
+      <div class="kpi"><div class="l">Prepaid / COD / Partial</div><div class="v" style="font-size:16px">${k.prepaid} / ${k.cod} / ${k.partial}</div></div>
+    </div></div>
+    <div class="card"><div class="pad">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Orders by hour · ${new Date(a.day + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</h2>
+        <div class="legend"><span><i style="background:#2c6ecb"></i>Selected day</span><span><i style="background:#c9d7ea"></i>Previous day</span></div></div>
+      ${hourChart(a.hours, a.prevHours)}
+      <div class="tw" style="margin-top:6px"><table class="small"><tr><th>Hour</th>${a.hours.map(h => `<th class="num">${h.h}</th>`).join('')}</tr>
+        <tr><td class="muted">Orders</td>${a.hours.map(h => `<td class="num ${h.orders ? 'b' : 'muted'}">${h.orders}</td>`).join('')}</tr></table></div>
+    </div></div>
+    <div class="grid3">${bestCard('Best sellers · last 3 days', 'Units sold, 0–3 days ago · ▲▼ vs 3–6 days', a.best[0], true)}
+      ${bestCard('3–6 days ago', 'Units sold', a.best[1])}${bestCard('6–9 days ago', 'Units sold', a.best[2])}</div>
+    <div class="card"><div class="filters" style="justify-content:space-between"><div><span class="b">Slow-moving stock</span>
+      <span class="small muted"> · active, in stock, no sale in ${AN.slowDays}+ days · ${slow.length} products</span></div>
+      <div class="seg">${[10, 15].map(n => `<button class="${AN.slowDays === n ? 'on' : ''}" data-sd="${n}">${n}+ days</button>`).join('')}</div></div>
+      <div class="tw"><table><thead><tr><th>Product</th><th class="num">Stock</th><th class="hide-m">Sizes in stock</th><th class="num">Price</th><th class="num">Days since last sale</th></tr></thead>
+      <tbody>${slow.slice(0, 150).map(p => `<tr><td><div class="pcell">${img(p.img)}<div><a class="b" href="${esc(p.url)}" target="_blank" style="color:inherit">${esc(p.title)}</a>
+        <div class="small muted">${esc(String(p.categories || '').split('|').filter(Boolean).join(', '))}</div></div></div></td>
+        <td class="num b">${p.stock}</td><td class="hide-m small muted">${esc(p.sizes)}</td><td class="num">${inr(p.price)}</td>
+        <td class="num">${bd(p.daysSince + ' days', p.sortDays >= 30 ? 'r' : p.sortDays >= 15 ? 'o' : 'y')}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Nothing slow-moving 🎉</div></td></tr>'}</tbody></table></div></div>
+  </div>`);
+  $('#adate').onchange = e => { AN.date = e.target.value; viewAnalytics(); };
+  $('#acat').onchange = e => { AN.category = e.target.value; viewAnalytics(); };
+  document.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => { AN.slowDays = +b.dataset.sd; viewAnalytics(); });
+}
+function hourChart(hours, prev) {
+  const W = 720, H = 200, pl = 28, pb = 22, pt = 10, bw = (W - pl) / 24;
+  const max = Math.max(4, ...hours.map(h => h.orders), ...prev.map(h => h.orders));
+  const step = Math.ceil(max / 4), top = step * 4, y = v => pt + (H - pt - pb) * (1 - v / top);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Orders by hour">`;
+  for (let i = 0; i <= 4; i++) { const v = step * i; s += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#ebebeb"/><text x="${pl - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#8a8a8a">${v}</text>`; }
+  hours.forEach((h, i) => {
+    const x = pl + i * bw, p = prev[i].orders;
+    if (p) s += `<rect x="${x + bw * .14}" y="${y(p)}" width="${bw * .34}" height="${y(0) - y(p)}" rx="2" fill="#c9d7ea"><title>${i}:00 previous day: ${p}</title></rect>`;
+    if (h.orders) s += `<rect x="${x + bw * .5}" y="${y(h.orders)}" width="${bw * .36}" height="${y(0) - y(h.orders)}" rx="2" fill="#2c6ecb"><title>${i}:00 — ${h.orders} orders, ${inr0(h.revenue)}</title></rect>`;
+    if (i % 2 === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" font-size="10" text-anchor="middle" fill="#8a8a8a">${i === 0 ? '12a' : i < 12 ? i + 'a' : i === 12 ? '12p' : (i - 12) + 'p'}</text>`;
+  });
+  return s + '</svg>';
+}
+
+/* ============================ NDR ============================ */
+const NDRS = { tab: 'open', status: '', q: '', sel: new Set() };
+const NDR_TABS_UI = [['open', 'In NDR now'], ['reattempted', 'Reattempt requested'], ['moving', 'Back in transit'], ['delivered', 'Delivered after NDR'], ['rto', 'RTO after NDR'], ['all', 'All']];
+const NDR_C = { NOT_SERVICEABLE: 'o', FAILED_DELIVERY: 'r', LOST: 'r', DAMAGED: 'r', SHIPMENT_HELD: 'y' };
+const OUT_C = { Delivered: 'g', RTO: 'r', Cancelled: 'n' };
+
+async function viewNdr(quiet) {
+  const f = NDRS;
+  if (!quiet) V(`<div class="page"><div class="phead"><h1>NDR</h1></div><div class="card">${loading()}</div></div>`);
+  let d;
+  try { d = await api('ndr', { tab: f.tab, status: f.status, q: f.q }); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  S.ndrOpen = d.stats.open; renderSide();
+  const s = d.stats, rows = d.rows;
+  f.sel = new Set([...f.sel].filter(id => rows.some(r => r.orderId === id)));
+  V(`<div class="page">
+    <div class="phead"><h1>NDR</h1><span class="muted small">Not serviceable · Failed delivery · Lost · Damaged · Shipment held</span><div class="sp"></div>
+      <button class="btn" id="nXls">Download Excel${f.sel.size ? ' (' + f.sel.size + ' selected)' : ' (' + rows.length + ')'}</button></div>
+    <div class="card"><div class="kpis">
+      <div class="kpi"><div class="l">In NDR now</div><div class="v" style="color:var(--r-tx)">${s.open}</div></div>
+      <div class="kpi"><div class="l">Reattempts requested</div><div class="v">${s.totalReattempts}</div><div class="small muted">${s.reattempted} orders</div></div>
+      <div class="kpi" title="Of NDR orders that have finished (delivered, RTO or cancelled), the share that got delivered"><div class="l">NDR → Delivered</div>
+        <div class="v" style="color:var(--g-tx)">${s.conversion}%</div><div class="small muted">${s.delivered} of ${s.closed} closed NDRs</div></div>
+      <div class="kpi" title="Of reattempted orders that have finished, the share that got delivered"><div class="l">Reattempt → Delivered</div>
+        <div class="v">${s.reattemptConversion}%</div><div class="small muted">${s.reattemptDelivered} delivered after reattempt</div></div>
+      <div class="kpi"><div class="l">NDR → RTO</div><div class="v">${s.rtoPct}%</div><div class="small muted">${s.rto} orders</div></div>
+    </div></div>
+    <div class="card">
+      <div class="tabs">${NDR_TABS_UI.map(t => `<div class="tab ${f.tab === t[0] ? 'active' : ''}" data-nt="${t[0]}">${t[1]}<span class="n">${d.counts[t[0]] || 0}</span></div>`).join('')}</div>
+      <div class="filters">
+        <input class="inp q" id="nq" placeholder="Search order, customer, AWB, city, reason" value="${esc(f.q)}">
+        <select class="inp" id="nst"><option value="">All NDR statuses</option>${Object.keys(d.labels).map(k => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${d.labels[k]}${d.byStatus[k] ? ' (' + d.byStatus[k] + ' open)' : ''}</option>`).join('')}</select>
+        <div class="sp" style="flex:1"></div>
+        ${f.sel.size ? `<span class="b">${f.sel.size} selected</span><button class="btn primary" id="nBulk">Reattempt selected (+1)</button>` : ''}
+      </div>
+      <div class="tw"><table><thead><tr><th style="width:30px"><input type="checkbox" id="nAll" ${rows.length && f.sel.size === rows.length ? 'checked' : ''}></th>
+        <th>Order</th><th>Customer</th><th>Payment</th><th>Shipment</th><th>NDR status</th><th>Reason</th><th class="num">In NDR</th><th class="num">Reattempts</th><th></th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td><input type="checkbox" data-sel="${esc(r.orderId)}" ${f.sel.has(r.orderId) ? 'checked' : ''}></td>
+        <td><a class="b" href="#/orders/${gidNum(r.orderId)}">${esc(r.name)}</a><div class="small muted">${when(r.orderDate)}</div></td>
+        <td>${esc(r.customer)}<div class="small muted">${esc([r.city, r.zip].filter(Boolean).join(' · '))}</div></td>
+        <td>${payB(r.payment)}<div class="small muted">${inr(r.total)}</div></td>
+        <td class="small">${esc(r.courier)}<div class="muted">${esc(r.awb)}</div></td>
+        <td>${bd(r.statusLabel, NDR_C[r.status] || 'n')}${r.open !== 'yes' && r.outcome ? `<div style="margin-top:4px">${bd('→ ' + r.outcome, OUT_C[r.outcome] || 'bl', r.outcome === 'Delivered')}</div>` : ''}</td>
+        <td class="small" style="max-width:240px">${esc(r.reason) || '<span class="muted">—</span>'}</td>
+        <td class="num small">${r.ndrDays}d</td>
+        <td class="num"><span class="b" style="font-size:15px">${r.reattempts}</span>${r.lastReattemptAt ? `<div class="small muted" title="${esc((r.history || []).map(h => new Date(h.at).toLocaleString('en-IN', IST) + ' by ' + h.by).join('\n'))}">last ${when(r.lastReattemptAt)}<br>by ${esc(r.lastReattemptBy)}</div>` : ''}</td>
+        <td class="num">${r.open === 'yes' ? `<button class="btn sm" data-re="${esc(r.orderId)}">Reattempt +1</button>` : ''}</td></tr>`).join('')
+        || `<tr><td colspan="10"><div class="empty">${f.tab === 'open' ? 'No orders in NDR right now 🎉' : 'Nothing here'}</div></td></tr>`}</tbody></table></div>
+    </div>
+    <div class="small muted">Statuses and reasons come from your tracking sheet, refreshed every 15 minutes. “Reattempt +1” only counts the request here. Raise the reattempt in ProShip, or send them the Excel.</div>
+  </div>`);
+  document.querySelectorAll('[data-nt]').forEach(t => t.onclick = () => { f.tab = t.dataset.nt; f.sel.clear(); viewNdr(); });
+  $('#nst').onchange = e => { f.status = e.target.value; viewNdr(); };
+  $('#nq').onkeydown = e => { if (e.key === 'Enter') { f.q = e.target.value.trim(); viewNdr(); } };
+  document.querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { c.checked ? f.sel.add(c.dataset.sel) : f.sel.delete(c.dataset.sel); viewNdr(true); });
+  $('#nAll').onchange = e => { f.sel = e.target.checked ? new Set(rows.map(r => r.orderId)) : new Set(); viewNdr(true); };
+  const reattempt = async (ids, btn) => {
+    btn.disabled = true;
+    try { const r = await api('ndrReattempt', { orderIds: ids }); toast(`Reattempt counted for ${r.updated} order${r.updated === 1 ? '' : 's'}`); f.sel.clear(); viewNdr(true); }
+    catch (e) { toast(e.message, 1); btn.disabled = false; }
+  };
+  document.querySelectorAll('[data-re]').forEach(b => b.onclick = () => reattempt([b.dataset.re], b));
+  if ($('#nBulk')) $('#nBulk').onclick = e => reattempt([...f.sel], e.target);
+  $('#nXls').onclick = () => ndrExcel(f.sel.size ? rows.filter(r => f.sel.has(r.orderId)) : rows, NDR_TABS_UI.find(t => t[0] === f.tab)[1]);
+}
+
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('Could not load the Excel library — check your internet.')); document.head.appendChild(s); });
+}
+async function ndrExcel(rows, tabName) {
+  if (!rows.length) return toast('No orders to download', 1);
+  try { await loadXlsx(); } catch (e) { return toast(e.message, 1); }
+  const fmt = iso => iso ? new Date(iso).toLocaleString('en-IN', Object.assign({ dateStyle: 'medium', timeStyle: 'short' }, IST)) : '';
+  const data = rows.map(r => ({
+    'Order': r.name, 'Order date': fmt(r.orderDate), 'Customer': r.customer, 'City': r.city, 'State': r.state, 'Pincode': r.zip,
+    'Payment': r.payment, 'Amount (₹)': Number(r.total), 'Courier': r.courier, 'AWB': String(r.awb || ''), 'NDR status': r.statusLabel, 'Reason': r.reason,
+    'In NDR since': fmt(r.firstSeen), 'Days in NDR': r.ndrDays, 'Reattempts': r.reattempts, 'Last reattempt': fmt(r.lastReattemptAt), 'Reattempt by': r.lastReattemptBy || '',
+    'Products': r.products, 'Outcome': r.open === 'yes' ? 'Still in NDR' : r.outcome, 'Action (fill)': 'REATTEMPT', 'New address / phone / remarks (fill)': ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [10, 18, 20, 14, 14, 9, 13, 11, 14, 18, 16, 36, 18, 11, 10, 18, 12, 50, 14, 14, 34].map(w => ({ wch: w }));
+  ws['!autofilter'] = { ref: ws['!ref'] };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'NDR');
+  XLSX.writeFile(wb, `Rawayi-NDR-${tabName.replace(/\s+/g, '-')}-${istDate(new Date())}.xlsx`);
+  toast(`Downloaded ${rows.length} orders`);
+}
+
+/* ============================ PICKLIST ============================ */
+async function viewPicklist() {
+  V(`<div class="page narrow"><div class="phead"><h1>Picklist</h1></div><div class="card">${loading()}</div></div>`);
+  let sg, hist = [];
+  try { [sg, hist] = await Promise.all([api('picklistSuggest'), api('picklists')]); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  V(`<div class="page narrow">
+    <div class="phead"><h1>Picklist</h1><div class="sp"></div><button class="btn hidden" id="plPrint" onclick="window.print()">Print</button></div>
+    <div class="card noprint"><div class="pad">
+      ${sg.count ? `<div class="result" style="background:#f0f6ff;border-color:#c6dcff;margin-bottom:14px">
+        <div style="flex:1"><div class="b">Suggested: #${sg.from} → #${sg.to}</div>
+        <div class="small muted">Oldest unfulfilled to latest unfulfilled order · ${sg.count} unfulfilled orders · ${sg.units} units
+        ${sg.lastPicklist ? `<br>Last picklist: #${sg.lastPicklist.fromNum} → #${sg.lastPicklist.toNum} by ${esc(sg.lastPicklist.createdBy)}, ${when(sg.lastPicklist.createdAt)}` : ''}</div></div>
+        <button class="btn primary" id="useSg">Use suggestion</button></div>` : '<div class="muted" style="margin-bottom:12px">No unfulfilled orders right now.</div>'}
+      <div class="row" style="align-items:flex-end">
+        <div class="field" style="margin:0;flex:1"><label>From order</label><input class="inp" id="plf" placeholder="e.g. 29801"></div>
+        <div class="field" style="margin:0;flex:1"><label>To order</label><input class="inp" id="plt" placeholder="e.g. 29934"></div>
+        <label class="row small" style="height:32px"><input type="checkbox" id="plsave" checked> Save to history</label>
+        <button class="btn primary" style="height:32px" id="plgo">Create picklist</button></div>
+      <div class="small muted" style="margin-top:8px">Only unfulfilled, not-cancelled orders in the range are picked. Fulfilled orders in between are skipped.</div>
+    </div></div>
+    <div id="plOut"></div>
+    <div class="card noprint"><div class="pad" style="padding-bottom:4px"><h2>Recent picklists</h2></div>
+      <table><thead><tr><th>ID</th><th>Range</th><th class="num">Orders</th><th class="num">Units</th><th>By</th><th>Created</th><th></th></tr></thead>
+      <tbody>${hist.map(h => `<tr><td class="b">${esc(h.id)}</td><td>#${h.fromNum} → #${h.toNum}</td><td class="num">${h.orders}</td><td class="num">${h.units}</td>
+        <td>${esc(h.createdBy)}</td><td class="muted">${when(h.createdAt)}</td><td><button class="btn sm" data-re="${h.fromNum}-${h.toNum}">Open</button></td></tr>`).join('') || '<tr><td colspan="7"><div class="empty">No picklists yet</div></td></tr>'}</tbody></table></div>
+  </div>`);
+  const go = async (save) => {
+    const b = $('#plgo'); b.disabled = true; $('#plOut').innerHTML = `<div class="card">${loading()}</div>`;
+    try { renderPick(await api('picklistBuild', { from: $('#plf').value, to: $('#plt').value, save: save })); if (save) toast('Picklist saved'); }
+    catch (e) { $('#plOut').innerHTML = ''; toast(e.message, 1); } finally { b.disabled = false; }
+  };
+  if ($('#useSg')) $('#useSg').onclick = () => { $('#plf').value = sg.from; $('#plt').value = sg.to; go($('#plsave').checked); };
+  $('#plgo').onclick = () => go($('#plsave').checked);
+  document.querySelectorAll('[data-re]').forEach(b => b.onclick = () => { const [f, t] = b.dataset.re.split('-'); $('#plf').value = f; $('#plt').value = t; go(false); });
+}
+function renderPick(r) {
+  $('#plPrint').classList.remove('hidden');
+  const groups = {};
+  r.items.forEach(i => (groups[i.category] = groups[i.category] || []).push(i));
+  $('#plOut').innerHTML = `
+    <div class="card"><div class="kpis">
+      <div class="kpi"><div class="l">Range</div><div class="v" style="font-size:16px">#${r.from} → #${r.to}</div></div>
+      <div class="kpi"><div class="l">Orders to pick</div><div class="v">${r.orders.length}</div></div>
+      <div class="kpi"><div class="l">Units</div><div class="v">${r.units}</div></div>
+      <div class="kpi"><div class="l">Skipped (fulfilled / cancelled)</div><div class="v">${r.skipped}</div></div>
+    </div>${r.id ? `<div class="small muted" style="padding:0 16px 12px">Saved as ${esc(r.id)} · ${new Date().toLocaleString('en-IN', IST)}</div>` : ''}</div>
+    ${Object.keys(groups).map(g => { const u = groups[g].reduce((s, i) => s + i.qty, 0); return `<div class="card"><div class="pad" style="padding-bottom:4px"><h2>${esc(g)} · ${u} unit${u === 1 ? '' : 's'}</h2></div>
+      <table style="table-layout:fixed"><thead><tr><th style="width:34px">✓</th><th style="width:40%">Product</th><th style="width:70px">Size</th><th class="hide-m" style="width:130px">SKU</th><th class="num" style="width:50px">Qty</th><th>Orders</th></tr></thead>
+      <tbody>${groups[g].map(i => `<tr><td><input type="checkbox"></td><td><div class="pcell">${img(i.img)}<span class="b">${esc(i.title)}</span></div></td>
+        <td><span class="chip" style="font-size:13px">${esc(i.size)}</span></td><td class="hide-m small muted">${esc(i.sku)}</td>
+        <td class="num b" style="font-size:16px">${i.qty}</td><td class="small muted">${esc(i.orders.join(', '))}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}
+    <div class="card"><div class="pad" style="padding-bottom:4px"><h2>Orders in this picklist</h2></div>
+      <table><thead><tr><th>Order</th><th>Customer</th><th>Payment</th><th>Items</th></tr></thead>
+      <tbody>${r.orders.map(o => `<tr><td class="b">${esc(o.name)}</td><td>${esc(o.customer)}<div class="small muted">${esc(o.city)}</div></td><td>${payB(o.payment)}</td>
+        <td class="small">${o.items.map(i => `${esc(i.title)} — <b>${esc(i.size)}</b> × ${i.qty}`).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ============================ CREATIVE LINKS ============================ */
+async function viewLinks() {
+  V(`<div class="page narrow"><div class="phead"><h1>Creative links</h1></div>
+    <div class="card"><div class="pad">
+      <p class="muted" style="margin-top:0">Paste a collection link and two product links. A copy of the collection is made on your store with these two products first, so you get a new link for an ad or creative. The original collection stays as it is.</p>
+      <div class="field"><label>Collection link</label><input class="inp" id="lc" placeholder="https://rawayi.com/collections/linen-shirts"></div>
+      <div class="row"><div class="field" style="flex:1"><label>Product 1 (shown first)</label><input class="inp" id="l1" placeholder="https://rawayi.com/products/…"></div>
+        <div class="field" style="flex:1"><label>Product 2 (shown second)</label><input class="inp" id="l2" placeholder="https://rawayi.com/products/…"></div></div>
+      <div class="row"><div class="field" style="flex:1"><label>Page title <span class="muted small">(optional — defaults to the collection's title)</span></label><input class="inp" id="lt"></div>
+        <div class="field" style="flex:1"><label>Link name <span class="muted small">(optional, e.g. linen-shirts-diwali)</span></label><input class="inp" id="lh"></div></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn primary" id="lgo">Create link</button></div>
+      <div id="lres" style="margin-top:12px"></div>
+    </div></div>
+    <div class="card"><div class="pad" style="padding-bottom:4px"><h2>Links created</h2></div><div id="lhist">${loading()}</div></div></div>`);
+  const hist = async () => {
+    try {
+      const h = await api('creativeLinks');
+      $('#lhist').innerHTML = `<div class="tw"><table><thead><tr><th>Link</th><th>From collection</th><th>Pinned</th><th>By</th><th>Created</th></tr></thead><tbody>${h.map(x => `<tr>
+        <td><a href="${esc(x.url)}" target="_blank">${esc(String(x.url).replace(/^https?:\/\/[^/]+/, ''))}</a> <button class="btn sm" data-cp="${esc(x.url)}">Copy</button></td>
+        <td>${esc(x.sourceCollection)}</td><td class="small">1. ${esc(x.product1)}<br>2. ${esc(x.product2)}</td><td>${esc(x.createdBy)}</td><td class="muted">${when(x.createdAt)}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">No links yet</div></td></tr>'}</tbody></table></div>`;
+      document.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copy(b.dataset.cp));
+    } catch (e) { $('#lhist').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  };
+  hist();
+  $('#lgo').onclick = async e => {
+    const b = e.target; b.disabled = true; b.textContent = 'Creating… (up to 30 s)';
+    try {
+      const r = await api('creativeLink', { collectionUrl: $('#lc').value, product1: $('#l1').value, product2: $('#l2').value, title: $('#lt').value.trim(), handle: $('#lh').value.trim() });
+      $('#lres').innerHTML = `<div class="result"><b>Link ready</b><code>${esc(r.url)}</code><button class="btn sm" id="lcopy">Copy</button><a class="btn sm" href="${esc(r.url)}" target="_blank">Open</a></div>
+        <div class="small muted" style="margin-top:6px">1. ${esc(r.product1)} · 2. ${esc(r.product2)}. The storefront can take a minute to show the new order.</div>`;
+      $('#lcopy').onclick = () => copy(r.url);
+      hist();
+    } catch (err) { toast(err.message, 1); } finally { b.disabled = false; b.textContent = 'Create link'; }
+  };
+}
+function copy(t) { navigator.clipboard.writeText(t).then(() => toast('Link copied'), () => prompt('Copy this link', t)); }
+
+/* ============================ AI ============================ */
+const AI_SUGGEST = ['Which products should I push in Meta ads this week?', 'Which slow-moving products should go on sale, and at what discount?',
+  'Which sizes do I need to restock first?', 'Plan a weekend sale for linen shirts', 'Which 2 products should I pin on top of each collection?',
+  'What time of day should I schedule ads and offers?'];
+function viewAI() {
+  const render = () => {
+    $('#aiLog').innerHTML = S.aiHistory.length ? S.aiHistory.map(m => `<div class="ai-msg ${m.role}">${m.role === 'user' ? esc(m.content) : md(m.content)}</div>`).join('')
+      : `<div class="pad muted">Ask anything about what to sell, discount, restock or advertise. Answers use your live orders and stock from the last ${45} days.</div>`;
+  };
+  V(`<div class="page narrow"><div class="phead"><h1>Sale recommendations</h1><span class="bd bl">AI</span><div class="sp"></div>
+      ${'<button class="btn" id="aiClear">New chat</button>'}</div>
+    <div class="card"><div id="aiLog"></div></div>
+    <div class="card"><div class="pad">
+      <div class="suggest" style="margin-bottom:10px">${AI_SUGGEST.map(s => `<button>${esc(s)}</button>`).join('')}</div>
+      <textarea class="inp" id="aiq" style="font-family:inherit;font-size:13px;min-height:70px" placeholder="e.g. Which kurtas should I discount before the wedding season ends?"></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn primary" id="aigo">Ask</button></div></div></div></div>`);
+  render();
+  const ask = async q => {
+    if (!q) return;
+    const b = $('#aigo'); b.disabled = true;
+    S.aiHistory.push({ role: 'user', content: q }); render();
+    $('#aiLog').insertAdjacentHTML('beforeend', '<div class="ai-msg" id="aiw"><span class="spin"></span> <span class="muted">Reading your store data…</span></div>');
+    try { const r = await api('ai', { prompt: q, history: S.aiHistory.slice(0, -1) }); S.aiHistory.push({ role: 'assistant', content: r.answer }); $('#aiq').value = ''; }
+    catch (e) { S.aiHistory.pop(); toast(e.message, 1); }
+    finally { b.disabled = false; render(); }
+  };
+  document.querySelectorAll('.suggest button').forEach(b => b.onclick = () => ask(b.textContent));
+  $('#aigo').onclick = () => ask($('#aiq').value.trim());
+  $('#aiq').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ask($('#aiq').value.trim()); };
+  $('#aiClear').onclick = () => { S.aiHistory = []; render(); };
+}
+function md(src) {
+  const lines = esc(src).split('\n'); let out = '', list = null, tbl = [];
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const flushT = () => { if (!tbl.length) return; const rows = tbl.filter(r => !/^\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\||\|$/g, '').split('|'));
+    out += '<table>' + rows.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + inline(c.trim()) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>'; tbl = []; };
+  const flushL = () => { if (list) { out += `</${list}>`; list = null; } };
+  lines.forEach(l => {
+    if (/^\s*\|/.test(l)) { flushL(); tbl.push(l.trim()); return; } flushT();
+    let m;
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { flushL(); out += `<h3>${inline(m[2])}</h3>`; }
+    else if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { flushL(); out += '<ul>'; list = 'ul'; } out += `<li>${inline(m[1])}</li>`; }
+    else if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { flushL(); out += '<ol>'; list = 'ol'; } out += `<li>${inline(m[1])}</li>`; }
+    else if (!l.trim()) flushL();
+    else { flushL(); out += `<p>${inline(l)}</p>`; }
+  });
+  flushL(); flushT(); return out;
+}
+
+/* ============================ USERS ============================ */
+async function viewUsers() {
+  if (!isAdmin()) return V('<div class="page"><div class="card"><div class="empty">Only admins can manage users.</div></div></div>');
+  V(`<div class="page narrow"><div class="phead"><h1>Users</h1></div><div class="card">${loading()}</div></div>`);
+  let us; try { us = (await api('listUsers')).users; } catch (e) { return toast(e.message, 1); }
+  V(`<div class="page narrow"><div class="phead"><h1>Users</h1><span class="muted small">Same logins as the delivery tracker</span></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Username</th><th>Role</th><th>Last login</th><th>Created</th><th></th></tr></thead>
+    <tbody>${us.map(u => `<tr><td class="b">${esc(u.username)}</td>
+      <td><select class="inp" style="width:auto;height:28px" data-role="${esc(u.username)}"><option value="viewer" ${u.role !== 'admin' ? 'selected' : ''}>Staff</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option></select></td>
+      <td class="muted small">${esc(u.lastLogin) || '—'}</td><td class="muted small">${esc(u.createdAt)}${u.createdBy ? ' by ' + esc(u.createdBy) : ''}</td>
+      <td class="num" style="white-space:nowrap"><button class="btn sm" data-pw="${esc(u.username)}">Reset password</button>
+      ${u.username.toLowerCase() !== S.user.username.toLowerCase() ? `<button class="btn sm danger" data-del="${esc(u.username)}">Delete</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><div class="pad"><h2>Add user</h2>
+      <div class="row"><div class="field" style="flex:1"><label>Username</label><input class="inp" id="uu" placeholder="letters, numbers, . _ @ -"></div>
+        <div class="field" style="flex:1"><label>Password</label><input class="inp" id="up" type="password"></div></div>
+      <div class="field"><label>Role</label><select class="inp" id="ur"><option value="viewer">Staff — orders, NDR, picklist, analytics, packing view, returns, exchanges, AI</option><option value="admin">Admin — everything, incl. editing Shopify, packing and users</option></select></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn primary" id="uadd">Add user</button></div></div></div></div>`);
+  $('#uadd').onclick = async () => {
+    try { await api('createUser', { username: $('#uu').value.trim(), password: $('#up').value, role: $('#ur').value }); toast('User added'); viewUsers(); } catch (e) { toast(e.message, 1); }
+  };
+  document.querySelectorAll('[data-role]').forEach(sel => sel.onchange = async () => { try { await api('setRole', { username: sel.dataset.role, role: sel.value }); toast('Role updated'); } catch (e) { toast(e.message, 1); viewUsers(); } });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (confirm('Delete ' + b.dataset.del + '?')) { try { await api('deleteUser', { username: b.dataset.del }); viewUsers(); } catch (e) { toast(e.message, 1); } } });
+  document.querySelectorAll('[data-pw]').forEach(b => b.onclick = async () => { const p = prompt('New password for ' + b.dataset.pw + ' (min 6 characters)'); if (p) { try { await api('resetPassword', { username: b.dataset.pw, password: p }); toast('Password changed'); } catch (e) { toast(e.message, 1); } } });
+}
+
+/* ============================ DEMO DATA (used until API_URL is set) ============================ */
+const Mock = (() => {
+  const cats = ['Kurta', 'Short Kurta', 'Linen Shirt', 'Striped Shirt', 'Textured Shirt', 'Embroidery Shirt', 'Pants'];
+  const names = ['Light Chocolate Linen Shirt', 'Cream Linen Shirt', 'Espresso Brown Linen Shirt', 'Light Blue Stripe Linen Shirt', 'Sunset Pink Linen Shirt',
+    'Maroon Silk Kurta', 'Black Chikankari Kurta', 'Mustard Short Kurta', 'Olive Embroidery Shirt', 'Sorin Textured Beige Shirt', 'White Linen Pants', 'Navy Stripe Shirt',
+    'Green Mirror Work Kurta', 'Sky Blue Short Kurta', 'Ivory Textured Shirt'];
+  const catOf = ['Linen Shirt', 'Linen Shirt', 'Linen Shirt', 'Striped Shirt', 'Linen Shirt', 'Kurta', 'Kurta', 'Short Kurta', 'Embroidery Shirt', 'Textured Shirt', 'Pants', 'Striped Shirt', 'Kurta', 'Short Kurta', 'Textured Shirt'];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const sizes = ['S', 'M', 'L', 'XL', 'XXL'];
+  const prods = names.map((n, i) => ({ id: 'gid://shopify/Product/' + (1000 + i), title: n, cat: catOf[i], price: 1199 + Math.round(rnd() * 6) * 50, compareAt: 1949,
+    image: '', status: i === 14 ? 'DRAFT' : 'ACTIVE', stock: sizes.map(() => Math.round(rnd() * 40)), url: 'https://rawayi.com/products/' + n.toLowerCase().replace(/ /g, '-') }));
+  const custs = ['Arjun Mehta|Pune', 'Rahul Verma|Delhi', 'Kiran Rao|Bengaluru', 'Vikas Shah|Surat', 'Imran Khan|Lucknow', 'Sandeep Nair|Kochi', 'Aman Gupta|Jaipur', 'Rohit Das|Kolkata'];
+  const dels = ['Delivered', 'Delivered', 'In transit', 'Out for delivery', 'Failed delivery', 'RTO', 'Stuck', 'Pickup pending'];
+  const orders = [];
+  for (let i = 0; i < 160; i++) {
+    const age = i * 0.055 * 24 * 3600e3 * (0.6 + rnd() * 0.8), created = new Date(Date.now() - age - 5 * 60e3).toISOString();
+    const nl = 1 + Math.floor(rnd() * 2.3), lines = [];
+    for (let j = 0; j < nl; j++) { const p = prods[Math.floor(Math.pow(rnd(), 1.8) * 13)]; lines.push({ title: p.title, size: sizes[Math.floor(rnd() * 5)], sku: 'RAW-' + p.id.slice(-4), qty: 1, cur: 1, pid: p.id, vid: p.id + j, img: '', price: p.price }); }
+    const ageD = age / 864e5, unf = ageD < 1.2 && rnd() > .15, c = custs[Math.floor(rnd() * custs.length)].split('|');
+    const tags = rnd() < .3 ? 'COD, GoKwik' : rnd() < .2 ? 'Gokwik_ppcod_upi, GoKwik' : 'UPI, GoKwik';
+    orders.push({ id: 'gid://shopify/Order/' + (500000 + i), name: '#' + (29934 - i), num: 29934 - i, createdAt: created, customer: c[0], city: c[1], state: '', zip: '',
+      total: lines.reduce((s, l) => s + l.price, 0), financial: /COD/.test(tags) ? 'PENDING' : 'PAID', fulfillment: unf ? 'UNFULFILLED' : 'FULFILLED',
+      payment: /ppcod/.test(tags) ? 'Partially paid' : /COD/.test(tags) ? 'COD' : 'Prepaid', tags: tags, note: '', lines: lines,
+      categories: [...new Set(lines.map(l => prods.find(p => p.id === l.pid).cat))].join('|'), cancelledAt: rnd() < .02 ? created : '',
+      delivery: unf ? 'Not shipped' : ageD < 2.5 ? 'In transit' : dels[Math.floor(rnd() * dels.length)], deliveryRaw: '', awb: unf ? '' : '1910891' + (7111355 + i), courier: unf ? '' : 'Delhivery', shippedAt: unf ? '' : new Date(Date.now() - age + 864e5 * .7).toISOString(), fulfillments: [],
+      packedBy: unf ? '' : ['ravi', 'sana', 'imran'][i % 3], packedAt: '28 Nov 2026, 11:20', location: unf ? '' : ['Pune_Hub', 'Bhiwandi_DC', 'Delhi_Gateway'][i % 3] });
+  }
+  const TABS = { all: o => 1, unfulfilled: o => !o.cancelledAt && o.fulfillment === 'UNFULFILLED', fulfilled: o => o.fulfillment === 'FULFILLED', pickup: o => o.delivery === 'Pickup pending',
+    transit: o => o.delivery === 'In transit', ofd: o => o.delivery === 'Out for delivery', delivered: o => o.delivery === 'Delivered', failed: o => o.delivery === 'Failed delivery',
+    stuck: o => o.delivery === 'Stuck', rto: o => o.delivery === 'RTO', cancelled: o => !!o.cancelledAt,
+    notshipped: o => o.delivery === 'Not shipped', lost: o => o.delivery === 'Lost / damaged', other: o => o.delivery === 'Other' };
+  const links = [], picks = [];
+  const NDRL = { NOT_SERVICEABLE: 'Not serviceable', FAILED_DELIVERY: 'Failed delivery', LOST: 'Lost', DAMAGED: 'Damaged', SHIPMENT_HELD: 'Shipment held' };
+  const reasons = { NOT_SERVICEABLE: ['Pincode not serviceable by courier', 'ODA location'], FAILED_DELIVERY: ['Customer not available', 'Customer refused delivery', 'Address incomplete', 'Phone unreachable', 'Customer asked to reschedule'],
+    LOST: ['Shipment lost in transit'], DAMAGED: ['Package damaged at hub'], SHIPMENT_HELD: ['Held at hub — address verification', 'Held: COD amount dispute'] };
+  const codes = Object.keys(NDRL);
+  const ndrLog = orders.filter(o => o.fulfillment === 'FULFILLED').slice(8, 70).filter((o, i) => i % 2 === 0).map((o, i) => {
+    const c = i % 9 < 5 ? 'FAILED_DELIVERY' : codes[i % 5], open = i < 14 ? 'yes' : i < 17 ? 'moving' : 'no';
+    const outcome = open === 'yes' ? '' : open === 'moving' ? 'In transit' : (i % 3 ? 'Delivered' : 'RTO');
+    const re = open === 'yes' ? i % 3 : 1 + (i % 2);
+    return { orderId: o.id, name: o.name, num: o.num, orderDate: o.createdAt, customer: o.customer, city: o.city, state: 'Maharashtra', zip: '4110' + (10 + i), payment: o.payment, total: o.total,
+      courier: 'Delhivery', awb: o.awb, products: o.lines.map(l => l.title + ' (' + l.size + ') x1').join('; '), status: c, reason: reasons[c][i % reasons[c].length],
+      firstSeen: new Date(Date.now() - (1 + i % 5) * 864e5).toISOString(), open, outcome, reattempts: re,
+      lastReattemptAt: re ? new Date(Date.now() - (i % 4) * 36e5 * 7).toISOString() : '', lastReattemptBy: re ? 'packer1' : '', history: re ? [{ at: new Date().toISOString(), by: 'packer1' }] : [] };
+  });
+  const wait = v => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 150));
+  const H = {
+    login: () => ({ ok: true, token: 'demo', me: { u: 'admin', r: 'admin' } }),
+    listUsers: () => ({ ok: true, users: [{ username: 'admin', role: 'admin', createdAt: '01 Oct 2026, 10:00', createdBy: 'setup', lastLogin: '29 Nov 2026, 12:40' }, { username: 'ravi', role: 'viewer', createdAt: '12 Oct 2026, 11:00', createdBy: 'admin', lastLogin: '29 Nov 2026, 09:12' }] }),
+    createUser: () => ({ ok: true }), setRole: () => ({ ok: true }), resetPassword: () => ({ ok: true }), deleteUser: () => ({ ok: true }), changePassword: () => ({ ok: true, token: 'demo' }),
+    me: () => ({ user: { username: 'admin', name: 'Demo Admin', role: 'admin' }, categories: cats, lastSync: new Date(Date.now() - 4 * 60e3).toISOString(), store: 'https://rawayi.com', adminStore: 'rawayi' }),
+    logout: () => true,
+    orders: f => { let l = orders.slice(); if (f.category) l = l.filter(o => o.categories.split('|').includes(f.category)); if (f.payment) l = l.filter(o => o.payment === f.payment);
+      if (f.q) l = l.filter(o => (o.name + o.customer + o.awb + o.city).toLowerCase().includes(f.q.toLowerCase().replace('#', '')));
+      if (f.from) l = l.filter(o => istDate(o.createdAt) >= f.from); if (f.to) l = l.filter(o => istDate(o.createdAt) <= f.to);
+      const counts = {}; Object.keys(TABS).forEach(k => counts[k] = l.filter(TABS[k]).length); l = l.filter(TABS[f.tab || 'all']);
+      const p = f.page || 1; return { rows: l.slice((p - 1) * 50, p * 50).map(o => Object.assign({}, o, { items: o.lines.length, cancelled: !!o.cancelledAt })), total: l.length, counts, page: p, pageSize: 50, lastSync: new Date(Date.now() - 4 * 60e3).toISOString() }; },
+    order: r => Object.assign({}, orders.find(o => o.id === r.id), { adminUrl: '#' }),
+    orderTags: r => H.order(r), orderNote: r => H.order(r), orderFulfill: r => H.order(r),
+    products: f => { let l = prods.map(p => ({ id: p.id, title: p.title, status: p.status, image: p.image, categories: p.cat, price: p.price, compareAt: p.compareAt, inventory: p.stock.reduce((a, b) => a + b, 0), variants: 5, outOfStock: p.stock.filter(x => !x).length }));
+      const counts = { all: l.length, ACTIVE: l.filter(p => p.status === 'ACTIVE').length, DRAFT: l.filter(p => p.status === 'DRAFT').length, ARCHIVED: 0 };
+      if (f.status) l = l.filter(p => p.status === f.status); if (f.category) l = l.filter(p => p.categories === f.category); if (f.q) l = l.filter(p => p.title.toLowerCase().includes(f.q.toLowerCase()));
+      return { rows: l, total: l.length, counts, page: 1, pageSize: 50 }; },
+    product: r => { const p = prods.find(x => x.id === r.id); return { id: p.id, title: p.title, status: p.status, productType: p.cat.includes('Kurta') ? 'Kurta' : 'Shirts', tags: ['Shop all'], descriptionHtml: '<p>Linen blend, regular fit.</p>', url: p.url, image: '', collections: [p.cat + 's', 'Shop All'], adminUrl: '#',
+      variants: sizes.map((s, i) => ({ id: p.id + 'v' + i, title: s, sku: 'RAW-' + p.id.slice(-4) + '-' + s, price: String(p.price), compareAtPrice: '1949', available: p.stock[i] })) }; },
+    productSave: r => H.product({ id: r.product.id }),
+    collections: () => cats.map((c, i) => ({ id: 'gid://shopify/Collection/' + (70 + i), title: c + 's', handle: c.toLowerCase().replace(/ /g, '-') + 's', sortOrder: i ? 'MANUAL' : 'BEST_SELLING', count: prods.filter(p => p.cat === c).length, image: '' })),
+    collection: r => { const i = +gidNum(r.id) - 70, c = cats[i] || cats[0]; return { id: r.id, title: c + 's', handle: 'x', sortOrder: 'MANUAL', count: 3, url: '#', adminUrl: '#', products: prods.filter(p => p.cat === c).map(p => ({ id: p.id, title: p.title, status: p.status, inventory: p.stock.reduce((a, b) => a + b, 0), image: '' })) }; },
+    collectionReorder: r => H.collection(r), collectionSort: r => H.collection(r),
+    analytics: r => { const day = r.date || istDate(new Date()), prev = istDate(new Date(new Date(day + 'T12:00:00+05:30') - 864e5));
+      const hours = [...Array(24)].map((_, h) => ({ h, orders: 0, revenue: 0, units: 0 })), prevHours = [...Array(24)].map((_, h) => ({ h, orders: 0, revenue: 0 }));
+      const kpi = { orders: 0, revenue: 0, units: 0, cod: 0, prepaid: 0, partial: 0 };
+      orders.forEach(o => { const d = istDate(o.createdAt), h = +new Date(o.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false });
+        if (r.category && !o.categories.includes(r.category)) return;
+        if (d === day) { hours[h].orders++; hours[h].revenue += o.total; kpi.orders++; kpi.revenue += o.total; kpi.units += o.lines.length; o.payment === 'COD' ? kpi.cod++ : o.payment === 'Prepaid' ? kpi.prepaid++ : kpi.partial++; }
+        if (d === prev) prevHours[h].orders++; });
+      const win = [0, 1, 2].map(w => { const m = {}; orders.forEach(o => { const a = (Date.now() - new Date(o.createdAt)) / 864e5; if (a >= w * 3 && a < w * 3 + 3) o.lines.forEach(l => { const p = prods.find(x => x.id === l.pid); if (r.category && p.cat !== r.category) return; (m[l.pid] = m[l.pid] || { pid: l.pid, title: l.title, img: '', units: 0, stock: p.stock.reduce((a, b) => a + b, 0), url: p.url }).units++; }); });
+        return Object.values(m).sort((a, b) => b.units - a.units); });
+      const rk = win[1].reduce((o, e, i) => (o[e.pid] = i + 1, o), {}); win[0].forEach(e => e.prevRank = rk[e.pid] || null);
+      const slow = prods.slice(10).map((p, i) => ({ title: p.title, img: '', url: p.url, stock: p.stock.reduce((a, b) => a + b, 0), sizes: sizes.map((s, j) => s + ' (' + p.stock[j] + ')').join(', '), price: p.price, categories: p.cat, daysSince: [12, 17, 22, 31, 46][i] || 13, sortDays: [12, 17, 22, 31, 46][i] || 13 }));
+      return { day, prevDay: prev, hours, prevHours, kpi, best: win, slow }; },
+    picklistSuggest: () => { const u = orders.filter(TABS.unfulfilled).sort((a, b) => a.num - b.num); return u.length ? { from: u[0].num, to: u[u.length - 1].num, count: u.length, units: u.reduce((s, o) => s + o.lines.length, 0), lastPicklist: picks[picks.length - 1] || null } : { count: 0 }; },
+    picklistBuild: r => { const f = +String(r.from).replace(/\D/g, ''), t = +String(r.to).replace(/\D/g, ''); if (!f || !t) throw new Error('Enter both From and To order numbers.');
+      const all = orders.filter(o => o.num >= Math.min(f, t) && o.num <= Math.max(f, t)), open = all.filter(TABS.unfulfilled).sort((a, b) => a.num - b.num), it = {};
+      open.forEach(o => o.lines.forEach(l => { const k = l.pid + l.size, e = it[k] = it[k] || { title: l.title, size: l.size, sku: l.sku, img: '', qty: 0, orders: [], category: prods.find(p => p.id === l.pid).cat }; e.qty++; e.orders.push(o.name); }));
+      const items = Object.values(it).sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title) || sizes.indexOf(a.size) - sizes.indexOf(b.size));
+      const res = { from: Math.min(f, t), to: Math.max(f, t), ordersInRange: all.length, skipped: all.length - open.length, items, units: items.reduce((s, i) => s + i.qty, 0),
+        orders: open.map(o => ({ name: o.name, customer: o.customer, city: o.city, payment: o.payment, items: o.lines.map(l => ({ title: l.title, size: l.size, qty: 1 })) })) };
+      if (r.save) { res.id = 'PL-DEMO-' + (picks.length + 1); picks.push({ id: res.id, createdAt: new Date().toISOString(), createdBy: 'admin', fromNum: res.from, toNum: res.to, orders: open.length, units: res.units }); }
+      return res; },
+    picklists: () => picks.slice().reverse(),
+    ndr: f => { const T = { open: r => r.open === 'yes', reattempted: r => r.open === 'yes' && r.reattempts > 0, moving: r => r.open === 'moving', delivered: r => r.outcome === 'Delivered', rto: r => r.outcome === 'RTO', all: r => 1 };
+      const counts = {}; Object.keys(T).forEach(k => counts[k] = ndrLog.filter(T[k]).length);
+      const closed = ndrLog.filter(r => r.open === 'no'), del = ndrLog.filter(r => r.outcome === 'Delivered').length, rto = ndrLog.filter(r => r.outcome === 'RTO').length;
+      const re = ndrLog.filter(r => r.reattempts > 0), reDel = re.filter(r => r.outcome === 'Delivered').length, reC = re.filter(r => r.open === 'no').length;
+      const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0, byStatus = {}; ndrLog.filter(T.open).forEach(r => byStatus[r.status] = (byStatus[r.status] || 0) + 1);
+      let rows = ndrLog.filter(T[f.tab || 'open']); if (f.status) rows = rows.filter(r => r.status === f.status);
+      if (f.q) rows = rows.filter(r => (r.name + r.customer + r.awb + r.city + r.reason).toLowerCase().includes(f.q.toLowerCase().replace('#', '')));
+      rows = rows.map(r => Object.assign({}, r, { statusLabel: NDRL[r.status], ndrDays: Math.floor((Date.now() - new Date(r.firstSeen)) / 864e5) }));
+      return { rows, counts, byStatus, labels: NDRL, stats: { open: counts.open, moving: counts.moving, delivered: del, rto, closed: closed.length, conversion: pct(del, closed.length), rtoPct: pct(rto, closed.length),
+        reattempted: re.length, reattemptDelivered: reDel, reattemptConversion: pct(reDel, reC), totalReattempts: ndrLog.reduce((s, r) => s + r.reattempts, 0) } }; },
+    ndrReattempt: r => { let n = 0; ndrLog.forEach(x => { if (r.orderIds.includes(x.orderId)) { x.reattempts++; x.lastReattemptAt = new Date().toISOString(); x.lastReattemptBy = 'admin'; x.history.push({ at: x.lastReattemptAt, by: 'admin' }); n++; } }); return { updated: n }; },
+    creativeLink: r => { if (!/collections\//.test(r.collectionUrl) || !/products\//.test(r.product1) || !/products\//.test(r.product2)) throw new Error('Paste a collection link and two product links.');
+      const h = r.collectionUrl.split('collections/')[1].split(/[?#/]/)[0], x = { createdAt: new Date().toISOString(), createdBy: 'admin', sourceCollection: h, product1: r.product1.split('products/')[1], product2: r.product2.split('products/')[1], url: 'https://rawayi.com/collections/' + (r.handle || h + '-' + r.product1.split('products/')[1].split('-').slice(0, 2).join('-')) };
+      links.push(x); return x; },
+    creativeLinks: () => links.slice().reverse(),
+    ai: r => ({ answer: '### Demo answer\nConnect the backend and add your AI key to get real answers.\n\n**Push in ads this week**\n- Light Chocolate Linen Shirt — top seller 3 days running, 220 in stock\n- Cream Linen Shirt — climbing (▲ 3 places)\n\n**Discount to clear**\n| Product | Stock | Idle days | Suggested |\n|---|---|---|---|\n| Ivory Textured Shirt | 84 | 46 | 25% off |\n| White Linen Pants | 61 | 31 | Bundle with a shirt |' }),
+    users: () => [{ username: 'admin', name: 'Demo Admin', role: 'admin', createdAt: new Date(Date.now() - 30 * 864e5).toISOString() }, { username: 'packer1', name: 'Ravi (Packing)', role: 'staff', createdAt: new Date(Date.now() - 9 * 864e5).toISOString() }],
+    userCreate: () => true, userDelete: () => true, userPassword: () => true, syncNow: () => ({ lastSync: new Date().toISOString() })
+  };
+  return { call: (a, p) => { try { return wait(H[a](p)); } catch (e) { return Promise.reject(e); } } };
+})();
+
+if (DEMO) { S.token = S.token || 'demo'; document.title = 'Rawayi Admin (demo data)'; setTimeout(() => toast('Demo data — open without ?demo=1 to use your live data'), 600); }
+boot();
+</script>
+</body>
+</html>
