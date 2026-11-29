@@ -203,7 +203,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
       <div id="lerr" class="small" style="color:var(--r-tx);margin-bottom:10px"></div>
       <button class="btn primary" id="lbtn" style="width:100%;justify-content:center;height:36px">Log in</button>
     </form>
-    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.2 · <a href="classic.html">Classic tracker</a></div>
+    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.3 · <a href="classic.html">Classic tracker</a></div>
   </div>
 </div>
 
@@ -779,7 +779,7 @@ async function viewAnalytics() {
       <div class="row">${AN.preset === 'custom' ? `<input class="inp" type="date" id="cfrom" style="width:auto" value="${esc(R.from)}"><span class="muted">to</span>
         <input class="inp" type="date" id="cto" style="width:auto" value="${esc(R.to)}"><button class="btn primary sm" id="capply">Apply</button>` : ''}
         <div><div class="b">${label}</div><div class="small muted">compared with ${prevLabel}</div></div></div>
-    </div>${short ? `<div class="small muted" style="padding:0 16px 12px">The app keeps the last ${60} days of orders, so figures before ${fmtDay(a.oldestOrder, { year: 'numeric' })} aren't included (the state map uses Shopify's full reports).</div>` : ''}</div>
+    </div>${short ? `<div class="small muted" style="padding:0 16px 12px">The app keeps the last ${60} days of orders, so figures before ${fmtDay(a.oldestOrder, { year: 'numeric' })} aren't included (the state map covers the same 60 days).</div>` : ''}</div>
     <div class="card"><div class="kpis">
       <div class="kpi"><div class="l">Orders</div><div class="v">${k.orders}</div>${pctChange(k.orders, a.prev.orders)}</div>
       <div class="kpi"><div class="l">Sales</div><div class="v">${inr0(k.revenue)}</div>${pctChange(k.revenue, a.prev.revenue)}</div>
@@ -841,7 +841,7 @@ function stateMap(st) {
     <div class="statelist"><table>${rows.slice(0, 15).map((r, i) => `<tr data-row="${esc(r.state)}"><td style="width:26px" class="muted small">${i + 1}</td><td>${esc(r.state)}
       <div class="bar"><i style="width:${Math.max(2, r.orders / max * 100)}%"></i></div></td><td class="num"><b>${r.orders}</b><div class="small muted">${Math.round(r.orders / total * 1000) / 10}%</div></td></tr>`).join('')}</table>
       ${rows.length > 15 ? `<div class="small muted" style="padding:6px 10px">+ ${rows.length - 15} more states — hover the map</div>` : ''}</div></div>
-    <div class="small muted" style="margin-top:8px">${total.toLocaleString('en-IN')} orders, from Shopify reports (no customer addresses are stored). Map: <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps/india</a>, CC BY 4.0.</div>`;
+    <div class="small muted" style="margin-top:8px">${total.toLocaleString('en-IN')} orders${st.source === 'orders' ? ', counted from your orders (only the state is read from the shipping address)' + (st.missing ? ` · ${st.missing} orders had no state` : '') : ', from Shopify reports'}. Map: <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps/india</a>, CC BY 4.0.</div>`;
 }
 function bindStateMap(st) {
   const tip = $('#maptip'); if (!tip || !st.rows) return;
