@@ -4,48 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rawayi Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f1f1f1; --card:#fff; --side:#ebebeb; --top:#1a1a1a; --text:#303030; --muted:#616161; --subtle:#8a8a8a;
-  --border:#e3e3e3; --border2:#d4d4d4; --hover:#f7f7f7; --sel:#fafafa; --primary:#303030; --primaryH:#1a1a1a; --link:#005bd3;
+  /* Rawayi brand palette: #770101 maroon · #1D1D1B ink · #EFE7DD cream · #FFFFFF white */
+  --maroon:#770101; --maroonH:#5a0101; --ink:#1D1D1B; --cream:#EFE7DD; --cream2:#F7F2EB; --cream3:#E4D8C8;
+  --bg:#F7F2EB; --card:#fff; --side:#EFE7DD; --top:#FFFFFF; --text:#1D1D1B; --muted:#5f5a55; --subtle:#8d8780;
+  --border:#E8DFD3; --border2:#D9CDBD; --hover:#FAF6F1; --sel:#FAF6F1; --primary:#770101; --primaryH:#5a0101; --link:#770101;
   --g-bg:#cdfee1; --g-tx:#0c5132; --y-bg:#ffeb78; --y-tx:#4f4700; --o-bg:#ffd6a4; --o-tx:#5e4200; --r-bg:#fed1d7; --r-tx:#8e0b21;
-  --b-bg:#e0f0ff; --b-tx:#00527c; --n-bg:#e3e3e3; --n-tx:#303030; --radius:12px;
-  --shadow:0 1px 0 0 rgba(26,26,26,.07),0 1px 0 0 rgba(204,204,204,.5) inset,0 -1px 0 0 rgba(0,0,0,.17) inset;
+  --b-bg:#e0f0ff; --b-tx:#00527c; --n-bg:#EFE7DD; --n-tx:#1D1D1B; --radius:8px;
+  --shadow:0 0 0 1px #E8DFD3,0 1px 2px rgba(29,29,27,.05);
+  --serif:'DM Serif Display',Georgia,'Times New Roman',serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"San Francisco","Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif;color:var(--text);background:var(--top)}
+body{font:13px/1.5 Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--text);background:var(--bg)}
 a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
 button,input,select,textarea{font:inherit;color:inherit}
 .hidden{display:none!important}
 
 /* top bar */
-.topbar{height:56px;display:flex;align-items:center;gap:16px;padding:0 12px 0 16px;color:#e3e3e3;position:sticky;top:0;z-index:20;background:var(--top)}
-.logo{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;color:#fff;letter-spacing:.2px;min-width:200px}
-.logo .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#95bf47,#5e8e3e);display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+.topbar{height:56px;display:flex;align-items:center;gap:16px;padding:0 12px 0 0;color:var(--ink);position:sticky;top:0;z-index:20;background:var(--top);border-bottom:1px solid var(--ink)}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;color:var(--ink);min-width:228px;height:56px}
+.logo .mark{width:56px;height:56px;background:var(--maroon);display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:30px;font-style:italic;line-height:1}
+.logo .sub{font-family:Montserrat,sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--subtle);margin-top:1px;text-align:left;line-height:1}
+.logo > div{line-height:1.1}
 .tsearch{flex:1;max-width:560px;margin:0 auto;position:relative}
-.tsearch input{width:100%;height:34px;border-radius:10px;border:1px solid #4a4a4a;background:#303030;color:#fff;padding:0 12px 0 34px;outline:none}
-.tsearch input:focus{border-color:#8a8a8a;background:#3a3a3a}
-.tsearch svg{position:absolute;left:10px;top:9px;opacity:.7}
+.tsearch input{width:100%;height:36px;border-radius:8px;border:1px solid var(--border2);background:var(--cream2);color:var(--ink);padding:0 12px 0 34px;outline:none}
+.tsearch input:focus{border-color:var(--maroon);background:#fff}
+.tsearch svg{position:absolute;left:10px;top:10px;opacity:.55}
+.tsearch svg path{fill:var(--ink)}
 .tright{display:flex;align-items:center;gap:10px;min-width:200px;justify-content:flex-end}
-.sync{font-size:12px;color:#b5b5b5;display:flex;align-items:center;gap:6px}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .dot{width:7px;height:7px;border-radius:50%;background:#29845a;display:inline-block}
-.avatar{width:30px;height:30px;border-radius:8px;background:#6d7175;color:#fff;display:grid;place-items:center;font-weight:650;cursor:pointer;border:0}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;cursor:pointer;border:0;font-size:12px}
 .menu{position:absolute;right:10px;top:50px;background:#fff;color:var(--text);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:6px;min-width:190px;z-index:30}
 .menu div{padding:8px 10px;border-radius:8px} .menu .mi{cursor:pointer} .menu .mi:hover{background:var(--hover)}
-.hamb{display:none;background:none;border:0;color:#fff;cursor:pointer;padding:4px}
+.hamb{display:none;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 8px}
 
 /* shell */
-.shell{display:flex;min-height:calc(100vh - 56px);background:var(--bg);border-radius:12px 12px 0 0}
-.side{width:240px;background:var(--side);border-top-left-radius:12px;padding:12px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
-.nav{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;color:var(--text);font-weight:550;cursor:pointer;user-select:none;text-decoration:none!important}
-.nav:hover{background:#e3e3e3}
-.nav.active{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.06)}
-.nav svg{width:18px;height:18px;flex-shrink:0;color:#4a4a4a}
-.nav .cnt{margin-left:auto;font-size:11px;background:#d4d4d4;border-radius:6px;padding:0 6px;font-weight:600}
-.sub{padding-left:36px;font-weight:450;color:var(--muted)}
-.sub.active{color:var(--text);font-weight:600;background:transparent;box-shadow:none}
-.sect{font-size:12px;color:var(--subtle);font-weight:600;padding:14px 8px 4px}
+.shell{display:flex;min-height:calc(100vh - 56px);background:var(--bg)}
+.side{width:240px;background:var(--side);border-right:1px solid var(--border2);padding:12px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;color:var(--ink);font-weight:500;cursor:pointer;user-select:none;text-decoration:none!important;border-left:3px solid transparent}
+.nav:hover{background:rgba(255,255,255,.55)}
+.nav.active{background:#fff;border-left-color:var(--maroon);color:var(--maroon);font-weight:600}
+.nav svg{width:18px;height:18px;flex-shrink:0;color:var(--ink);opacity:.75}
+.nav.active svg{color:var(--maroon);opacity:1}
+.nav .cnt{margin-left:auto;font-size:11px;background:var(--cream3);border-radius:10px;padding:0 7px;font-weight:600}
+.sub{padding-left:38px;font-weight:400;color:var(--muted)}
+.sub.active{color:var(--maroon);font-weight:600;background:transparent;border-left-color:transparent}
+.sect{font-size:10.5px;color:var(--subtle);font-weight:600;padding:16px 10px 4px;letter-spacing:.12em;text-transform:uppercase}
 .main{flex:1;min-width:0;padding:20px 24px 60px}
 .main.flush{padding:0}
 iframe.classic{display:block;width:100%;height:calc(100vh - 56px);border:0;background:#fff}
@@ -54,16 +63,17 @@ iframe.classic{display:block;width:100%;height:calc(100vh - 56px);border:0;backg
 
 /* generic */
 .phead{display:flex;align-items:center;gap:10px;margin:4px 0 16px;flex-wrap:wrap}
-.phead h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.2px}
+.phead h1{font-family:var(--serif);font-size:28px;font-weight:400;margin:0;letter-spacing:0;color:var(--ink)}
+.phead h1:after{content:"";display:block;width:36px;height:2px;background:var(--maroon);margin-top:4px}
 .phead .sp{flex:1}
 .back{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer;border:0;background:transparent}
 .back:hover{background:#e3e3e3}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
 .card .pad{padding:16px}
-.card h2{font-size:14px;font-weight:650;margin:0 0 10px}
+.card h2{font-family:var(--serif);font-size:18px;font-weight:400;margin:0 0 10px;color:var(--ink)}
 .btn{height:30px;padding:0 12px;border-radius:8px;border:0;background:#fff;box-shadow:var(--shadow);cursor:pointer;font-weight:550;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{background:var(--hover)}
-.btn.primary{background:var(--primary);color:#fff;box-shadow:0 -1px 0 1px rgba(0,0,0,.8) inset,0 0 0 1px #303030 inset,0 .5px 0 1.5px hsla(0,0%,100%,.25) inset}
+.btn.primary{background:var(--primary);color:#fff;box-shadow:none}
 .btn.primary:hover{background:var(--primaryH)}
 .btn.danger{color:var(--r-tx)}
 .btn.plain{box-shadow:none;background:transparent;color:var(--link);padding:0 6px}
@@ -74,13 +84,13 @@ iframe.classic{display:block;width:100%;height:calc(100vh - 56px);border:0;backg
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0}
 .kpi{padding:14px 16px;border-right:1px solid var(--border)} .kpi:last-child{border-right:0}
 .kpi .l{color:var(--muted);font-size:12px;font-weight:550;border-bottom:1px dashed var(--border2);display:inline-block}
-.kpi .v{font-size:20px;font-weight:700;margin-top:4px}
+.kpi .v{font-family:var(--serif);font-size:26px;font-weight:400;margin-top:2px}
 .muted{color:var(--muted)} .small{font-size:12px} .b{font-weight:650}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
 .field label{font-weight:550}
 .inp,select.inp,textarea.inp{height:32px;border:1px solid var(--border2);border-radius:8px;padding:0 10px;background:#fff;outline:none;width:100%}
 textarea.inp{height:auto;min-height:90px;padding:8px 10px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:12px}
-.inp:focus{border-color:#005bd3;box-shadow:0 0 0 1px #005bd3}
+.inp:focus{border-color:var(--maroon);box-shadow:0 0 0 1px var(--maroon)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:4px;background:var(--n-bg);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:550;margin:0 4px 4px 0}
 .chip button{border:0;background:none;cursor:pointer;padding:0;font-size:14px;line-height:1;color:var(--muted)}
@@ -96,13 +106,13 @@ textarea.inp{height:auto;min-height:90px;padding:8px 10px;resize:vertical;font-f
 .tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
 .tab{padding:6px 10px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:550;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab:hover{color:var(--text);background:var(--hover)}
-.tab.active{color:var(--text);background:#f1f1f1;border-bottom-color:var(--text)}
+.tab.active{color:var(--maroon);background:transparent;border-bottom-color:var(--maroon)}
 .tab .n{font-size:11px;color:var(--subtle);margin-left:4px}
 .filters{display:flex;gap:8px;padding:8px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center}
 .filters .inp{height:30px;width:auto}
 .filters .q{flex:1;min-width:180px}
 table{width:100%;border-collapse:collapse}
-th{text-align:left;font-weight:550;color:var(--muted);background:#f7f7f7;padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:12px}
+th{text-align:left;font-weight:600;color:var(--muted);background:var(--cream2);padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:12px}
 td{padding:8px 10px;border-bottom:1px solid #ebebeb;vertical-align:middle}
 tr.click{cursor:pointer} tr.click:hover td{background:var(--hover)}
 tr:last-child td{border-bottom:0}
@@ -113,26 +123,38 @@ td.num,th.num{text-align:right}
 .pcell{display:flex;align-items:center;gap:10px}
 .pager{display:flex;justify-content:center;gap:6px;padding:10px;border-top:1px solid var(--border)}
 .empty{padding:40px;text-align:center;color:var(--muted)}
-.rank{width:22px;height:22px;border-radius:6px;background:var(--n-bg);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rank{width:22px;height:22px;border-radius:50%;background:var(--cream);color:var(--maroon);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
 .up{color:#0c5132;font-weight:650;font-size:11px} .down{color:#8e0b21;font-weight:650;font-size:11px} .new{color:#00527c;font-weight:650;font-size:11px}
-.seg{display:inline-flex;background:#e3e3e3;border-radius:9px;padding:2px}
+.seg{display:inline-flex;background:var(--cream);border-radius:8px;padding:3px;flex-wrap:wrap}
 .seg button{border:0;background:transparent;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:550}
-.seg button.on{background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.seg button.on{background:var(--maroon);color:#fff}
 
 /* save bar */
-.savebar{position:sticky;top:56px;z-index:15;background:#1a1a1a;color:#fff;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.savebar{position:sticky;top:56px;z-index:15;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .savebar .sp{flex:1}
 .savebar .btn{box-shadow:none}
 
 /* misc */
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:10px;z-index:100;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw}
 .toast.err{background:#8e0b21}
-.spin{width:18px;height:18px;border:2px solid #d4d4d4;border-top-color:#303030;border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
+.spin{width:18px;height:18px;border:2px solid var(--cream3);border-top-color:var(--maroon);border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes sp{to{transform:rotate(360deg)}}
 .loading{padding:40px;text-align:center}
 .drag{cursor:grab;color:var(--subtle);padding:0 4px;user-select:none}
-tr.dragging td{opacity:.4} tr.over td{border-top:2px solid #005bd3}
+tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
 .chart{width:100%;height:auto;display:block}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
+.mapbox{position:relative}
+.imap{width:100%;max-height:560px;display:block}
+.imap path{stroke:#fff;stroke-width:.7;cursor:pointer;transition:opacity .1s}
+.imap path:hover,.imap path.hl{stroke:#1D1D1B;stroke-width:1.4}
+.maptip{position:absolute;pointer-events:none;background:#1D1D1B;color:#fff;padding:8px 10px;border-radius:6px;font-size:12px;min-width:150px;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:5}
+.maptip .muted{color:#c9c1b8}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:6px}
+.maplegend i{display:inline-block;width:120px;height:8px;border-radius:4px}
+.statelist td{padding:6px 8px}
+.bar{height:5px;background:var(--cream);border-radius:3px;margin-top:4px}.bar i{display:block;height:5px;background:var(--maroon);border-radius:3px}
+@media (max-width:900px){.mapwrap{grid-template-columns:1fr}}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted)} .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .ai-msg{padding:14px 16px;border-bottom:1px solid var(--border)} .ai-msg:last-child{border-bottom:0}
 .ai-msg.user{background:#f7f7f7;font-weight:550}
@@ -146,8 +168,11 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid #005bd3}
 
 /* login */
 .login{min-height:100vh;display:grid;place-items:center;background:var(--bg)}
-.login .card{width:360px;padding:28px}
-.login h1{font-size:20px;margin:12px 0 4px}
+.login{background:var(--cream)}
+.login .card{width:380px;padding:32px;border-top:4px solid var(--maroon)}
+.login h1{font-family:var(--serif);font-weight:400;font-size:30px;margin:14px 0 4px}
+.login .logo{min-width:0;height:auto;font-size:24px}
+.login .logo .mark{width:40px;height:40px;font-size:24px;border-radius:4px}
 
 @media print{
   .topbar,.side,.noprint,.phead .btn{display:none!important}
@@ -169,7 +194,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid #005bd3}
 <!-- LOGIN -->
 <div id="login" class="login hidden">
   <div class="card">
-    <div class="logo" style="color:var(--text)"><div class="mark">R</div>rawayi</div>
+    <div class="logo"><div class="mark">R</div>Rawayi</div>
     <h1>Log in</h1>
     <p class="muted" style="margin:0 0 18px">Continue to Rawayi Admin</p>
     <form id="loginForm">
@@ -178,7 +203,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid #005bd3}
       <div id="lerr" class="small" style="color:var(--r-tx);margin-bottom:10px"></div>
       <button class="btn primary" id="lbtn" style="width:100%;justify-content:center;height:36px">Log in</button>
     </form>
-    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.1 · <a href="classic.html">Classic tracker</a></div>
+    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.2 · <a href="classic.html">Classic tracker</a></div>
   </div>
 </div>
 
@@ -187,9 +212,9 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid #005bd3}
   <div class="topbar">
     <button class="hamb" onclick="document.querySelector('.side').classList.toggle('open')" aria-label="Menu">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M3 5h14v1.5H3zm0 4.25h14v1.5H3zM3 13.5h14V15H3z"/></svg></button>
-    <div class="logo"><div class="mark">R</div>rawayi <span class="muted hide-m" style="font-weight:450;color:#8a8a8a">admin</span></div>
+    <div class="logo"><div class="mark">R</div><div>Rawayi<div class="sub hide-m">Admin</div></div></div>
     <div class="tsearch hide-m">
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="#fff"><path d="M8.5 3a5.5 5.5 0 014.38 8.82l3.65 3.65-1.06 1.06-3.65-3.65A5.5 5.5 0 118.5 3zm0 1.5a4 4 0 100 8 4 4 0 000-8z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 20 20"><path d="M8.5 3a5.5 5.5 0 014.38 8.82l3.65 3.65-1.06 1.06-3.65-3.65A5.5 5.5 0 118.5 3zm0 1.5a4 4 0 100 8 4 4 0 000-8z"/></svg>
       <input id="gsearch" placeholder="Search orders — number, AWB, product">
     </div>
     <div class="tright">
@@ -297,6 +322,7 @@ const IC = {
   pack: '<path d="M10 2l7.5 3.3v9.4L10 18l-7.5-3.3V5.3L10 2zm0 1.6L4.9 5.8 10 8l5.1-2.2L10 3.6zM4 7v6.7l5.25 2.3V9.3L4 7zm6.75 9l5.25-2.3V7l-5.25 2.3V16z"/>',
   returns: '<path d="M8 4.5L4 8.5l4 4 1.06-1.06-2.2-2.19H13a2.5 2.5 0 010 5h-2V16h2a4 4 0 000-8H6.86l2.2-2.19L8 4.5z"/>',
   exchange: '<path d="M13.5 3l3.5 3.5-3.5 3.5-1.06-1.06 1.69-1.69H4V5.75h10.13l-1.69-1.69L13.5 3zm-7 7l1.06 1.06-1.69 1.69H16v1.5H5.87l1.69 1.69L6.5 17 3 13.5 6.5 10z"/>',
+  dead: '<path d="M4 4h12v3H4V4zm1 4h10v8a1 1 0 01-1 1H6a1 1 0 01-1-1V8zm3 2v1.5h4V10H8z"/>',
   ndr: '<path d="M10 2.5a7.5 7.5 0 110 15 7.5 7.5 0 010-15zm0 1.5a6 6 0 100 12 6 6 0 000-12zm-.75 2.5h1.5v4.5h-1.5V6.5zm0 5.75h1.5v1.5h-1.5v-1.5z"/>',
   ext: '<path d="M11 3h6v6h-1.5V5.56l-6.47 6.47-1.06-1.06 6.47-6.47H11V3zM4.5 5H9v1.5H4.5v9h9V11H15v4.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 013 15.5v-9A1.5 1.5 0 014.5 5z"/>'
 };
@@ -316,7 +342,7 @@ function renderSide() {
     `<div class="sect">Store</div>` +
     n('products', 'Products', 'products') + n('collections', 'Collections', 'collections') + n('analytics', 'Analytics', 'analytics') +
     `<div class="sect">Operations</div>` +
-    n('picklist', 'Picklist', 'picklist') + n('links', 'Creative links', 'link') + n('ai', 'Sale recommendations', 'ai') +
+    n('picklist', 'Picklist', 'picklist') + n('dead', 'Dead stock clearance', 'dead') + n('links', 'Creative links', 'link') +
     (isAdmin() ? `<div class="sect">Settings</div>` + n('users', 'Users', 'users') : '');
   $('#side').querySelectorAll('[data-cat]').forEach(a => a.onclick = () => {
     S.orders.category = S.orders.category === a.dataset.cat ? '' : a.dataset.cat; S.orders.page = 1;
@@ -325,7 +351,7 @@ function renderSide() {
 }
 function renderSync() {
   $('#syncInfo').innerHTML = `<span class="dot"></span><span>Synced ${ago(S.lastSync)}</span>` +
-    (isAdmin() ? ` <button class="btn sm" style="background:#303030;color:#fff;box-shadow:none" id="syncBtn">Sync now</button>` : '');
+    (isAdmin() ? ` <button class="btn sm primary" id="syncBtn">Sync now</button>` : '');
   const b = $('#syncBtn');
   if (b) b.onclick = async () => {
     b.disabled = true; b.innerHTML = '<span class="spin" style="width:12px;height:12px"></span>';
@@ -419,7 +445,7 @@ function route() {
   window.scrollTo(0, 0);
   const v = { orders: () => p[1] ? viewOrder(p[1]) : viewOrders(), products: () => p[1] ? viewProduct(p[1]) : viewProducts(),
     collections: () => p[1] ? viewCollection(p[1]) : viewCollections(), analytics: viewAnalytics, ndr: viewNdr, picklist: viewPicklist,
-    links: viewLinks, ai: viewAI, users: viewUsers, classic: () => viewClassic(p[1]) }[p[0]] || viewOrders;
+    links: viewLinks, dead: viewDead, users: viewUsers, classic: () => viewClassic(p[1]) }[p[0]] || viewOrders;
   v();
 }
 const V = html => { $('#view').innerHTML = html; $('.main').classList.toggle('flush', false); };
@@ -717,67 +743,190 @@ async function viewCollection(num) {
 }
 
 /* ============================ ANALYTICS ============================ */
-const AN = { date: '', category: '', slowDays: 10 };
+const AN = { preset: 'today', from: '', to: '', category: '', top: 5 };
+const PRESETS = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['custom', 'Custom range']];
+const fmtDay = (s, opt) => new Date(s + 'T12:00:00+05:30').toLocaleDateString('en-IN', Object.assign({ day: 'numeric', month: 'short' }, opt || {}, IST));
+function pctChange(cur, prev) {
+  if (!prev) return cur ? '<span class="small muted">new</span>' : '';
+  const p = Math.round((cur - prev) / prev * 100);
+  return `<span class="${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '▲' : '▼'} ${Math.abs(p)}%</span>`;
+}
+function loadMap() {
+  if (window.INDIA_MAP) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'india-map.js'; s.onload = res; s.onerror = () => rej(new Error('Map file india-map.js not found')); document.head.appendChild(s); });
+}
 async function viewAnalytics() {
   V(`<div class="page"><div class="phead"><h1>Analytics</h1></div><div class="card">${loading()}</div></div>`);
   let a;
-  try { a = await api('analytics', { date: AN.date, category: AN.category }); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
-  const k = a.kpi;
-  const trend = e => !e.prevRank ? '<span class="new">NEW</span>' : e.prevRank > e._r ? `<span class="up">▲ ${e.prevRank - e._r}</span>` :
-    e.prevRank < e._r ? `<span class="down">▼ ${e._r - e.prevRank}</span>` : '<span class="muted small">=</span>';
+  try { [a] = await Promise.all([api('analytics', { preset: AN.preset, from: AN.from, to: AN.to, category: AN.category }), loadMap().catch(() => {})]); }
+  catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  const k = a.kpi, R = a.range;
+  const label = R.from === R.to ? fmtDay(R.from, { weekday: 'short', year: 'numeric' }) : fmtDay(R.from) + ' – ' + fmtDay(R.to, { year: 'numeric' });
+  const prevLabel = R.prevFrom === R.prevTo ? fmtDay(R.prevFrom) : fmtDay(R.prevFrom) + ' – ' + fmtDay(R.prevTo);
   a.best[0].forEach((e, i) => e._r = i + 1);
-  const bestCard = (title, sub, list, withTrend) => `<div class="card"><div class="pad" style="padding-bottom:6px"><h2 style="margin:0">${title}</h2><div class="small muted">${sub}</div></div>
-    <table>${list.slice(0, 15).map((e, i) => `<tr><td style="width:30px"><span class="rank">${i + 1}</span></td>
+  const trend = e => !e.prevRank ? '<span class="new">NEW</span>' : e.prevRank > e._r ? `<span class="up">▲ ${e.prevRank - e._r}</span>` : e.prevRank < e._r ? `<span class="down">▼ ${e._r - e.prevRank}</span>` : '<span class="muted small">=</span>';
+  const N = AN.top;
+  const list = (rows, withTrend) => `<table>${rows.slice(0, N).map((e, i) => `<tr><td style="width:30px"><span class="rank">${i + 1}</span></td>
       <td><div class="pcell">${img(e.img)}<div><div class="b" style="font-size:12px">${e.url ? `<a href="${esc(e.url)}" target="_blank" style="color:inherit">${esc(e.title)}</a>` : esc(e.title)}</div>
       <div class="small muted">${e.stock !== undefined ? e.stock + ' in stock' : ''}${withTrend ? ' · ' + trend(e) : ''}</div></div></div></td>
-      <td class="num b">${e.units}</td></tr>`).join('') || '<tr><td><div class="empty">No sales</div></td></tr>'}</table></div>`;
-  const slow = a.slow.filter(p => p.sortDays >= AN.slowDays);
+      <td class="num"><span class="b">${e.units}</span><div class="small muted">units</div></td></tr>`).join('') || '<tr><td><div class="empty">No sales</div></td></tr>'}</table>`;
+  const short = a.oldestOrder && R.from < a.oldestOrder;
   V(`<div class="page">
     <div class="phead"><h1>Analytics</h1><div class="sp"></div>
-      <select class="inp" id="acat" style="width:auto"><option value="">All collection types</option>${S.categories.map(c => `<option ${AN.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-      <input class="inp" type="date" id="adate" style="width:auto" value="${a.day}"></div>
+      <select class="inp" id="acat" style="width:auto"><option value="">All collection types</option>${S.categories.map(c => `<option ${AN.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    <div class="card"><div class="pad row" style="justify-content:space-between">
+      <div class="seg">${PRESETS.map(p => `<button class="${AN.preset === p[0] ? 'on' : ''}" data-pr="${p[0]}">${p[1]}</button>`).join('')}</div>
+      <div class="row">${AN.preset === 'custom' ? `<input class="inp" type="date" id="cfrom" style="width:auto" value="${esc(R.from)}"><span class="muted">to</span>
+        <input class="inp" type="date" id="cto" style="width:auto" value="${esc(R.to)}"><button class="btn primary sm" id="capply">Apply</button>` : ''}
+        <div><div class="b">${label}</div><div class="small muted">compared with ${prevLabel}</div></div></div>
+    </div>${short ? `<div class="small muted" style="padding:0 16px 12px">The app keeps the last ${60} days of orders, so figures before ${fmtDay(a.oldestOrder, { year: 'numeric' })} aren't included (the state map uses Shopify's full reports).</div>` : ''}</div>
     <div class="card"><div class="kpis">
-      <div class="kpi"><div class="l">Orders</div><div class="v">${k.orders}</div></div>
-      <div class="kpi"><div class="l">Sales</div><div class="v">${inr0(k.revenue)}</div></div>
-      <div class="kpi"><div class="l">Avg order value</div><div class="v">${k.orders ? inr0(k.revenue / k.orders) : '—'}</div></div>
-      <div class="kpi"><div class="l">Units sold</div><div class="v">${k.units}</div></div>
-      <div class="kpi"><div class="l">Prepaid / COD / Partial</div><div class="v" style="font-size:16px">${k.prepaid} / ${k.cod} / ${k.partial}</div></div>
+      <div class="kpi"><div class="l">Orders</div><div class="v">${k.orders}</div>${pctChange(k.orders, a.prev.orders)}</div>
+      <div class="kpi"><div class="l">Sales</div><div class="v">${inr0(k.revenue)}</div>${pctChange(k.revenue, a.prev.revenue)}</div>
+      <div class="kpi"><div class="l">Avg order value</div><div class="v">${k.orders ? inr0(k.revenue / k.orders) : '—'}</div>${a.prev.orders && k.orders ? pctChange(k.revenue / k.orders, a.prev.revenue / a.prev.orders) : ''}</div>
+      <div class="kpi"><div class="l">Units sold</div><div class="v">${k.units}</div>${pctChange(k.units, a.prev.units)}</div>
+      <div class="kpi"><div class="l">Prepaid / COD / Partial</div><div class="v" style="font-size:20px">${k.prepaid} / ${k.cod} / ${k.partial}</div>${k.cancelled ? `<span class="small muted">${k.cancelled} cancelled</span>` : ''}</div>
     </div></div>
     <div class="card"><div class="pad">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Orders by hour · ${new Date(a.day + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</h2>
-        <div class="legend"><span><i style="background:#2c6ecb"></i>Selected day</span><span><i style="background:#c9d7ea"></i>Previous day</span></div></div>
-      ${hourChart(a.hours, a.prevHours)}
-      <div class="tw" style="margin-top:6px"><table class="small"><tr><th>Hour</th>${a.hours.map(h => `<th class="num">${h.h}</th>`).join('')}</tr>
-        <tr><td class="muted">Orders</td>${a.hours.map(h => `<td class="num ${h.orders ? 'b' : 'muted'}">${h.orders}</td>`).join('')}</tr></table></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">${a.single ? 'Orders by hour' : 'Orders by day'}</h2>
+        <div class="legend"><span><i style="background:var(--maroon)"></i>${a.single ? 'This day' : 'This period'}</span><span><i style="background:var(--cream3)"></i>${a.single ? 'Day before' : 'Previous period'}</span></div></div>
+      ${seriesChart(a.series, a.prevSeries, a.single)}
     </div></div>
-    <div class="grid3">${bestCard('Best sellers · last 3 days', 'Units sold, 0–3 days ago · ▲▼ vs 3–6 days', a.best[0], true)}
-      ${bestCard('3–6 days ago', 'Units sold', a.best[1])}${bestCard('6–9 days ago', 'Units sold', a.best[2])}</div>
-    <div class="card"><div class="filters" style="justify-content:space-between"><div><span class="b">Slow-moving stock</span>
-      <span class="small muted"> · active, in stock, no sale in ${AN.slowDays}+ days · ${slow.length} products</span></div>
-      <div class="seg">${[10, 15].map(n => `<button class="${AN.slowDays === n ? 'on' : ''}" data-sd="${n}">${n}+ days</button>`).join('')}</div></div>
-      <div class="tw"><table><thead><tr><th>Product</th><th class="num">Stock</th><th class="hide-m">Sizes in stock</th><th class="num">Price</th><th class="num">Days since last sale</th></tr></thead>
-      <tbody>${slow.slice(0, 150).map(p => `<tr><td><div class="pcell">${img(p.img)}<div><a class="b" href="${esc(p.url)}" target="_blank" style="color:inherit">${esc(p.title)}</a>
-        <div class="small muted">${esc(String(p.categories || '').split('|').filter(Boolean).join(', '))}</div></div></div></td>
-        <td class="num b">${p.stock}</td><td class="hide-m small muted">${esc(p.sizes)}</td><td class="num">${inr(p.price)}</td>
-        <td class="num">${bd(p.daysSince + ' days', p.sortDays >= 30 ? 'r' : p.sortDays >= 15 ? 'o' : 'y')}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Nothing slow-moving 🎉</div></td></tr>'}</tbody></table></div></div>
+    <div class="card"><div class="filters" style="justify-content:space-between"><h2 style="margin:0 8px">Best sellers</h2>
+      <span class="row"><span class="muted">Show top</span><select class="inp" id="atop" style="width:auto">${[5, 10, 15, 20, 25].map(n => `<option ${N === n ? 'selected' : ''}>${n}</option>`).join('')}</select></span></div>
+      <div class="pad" style="padding-bottom:4px"><div class="b">${label}</div><div class="small muted">Units sold in the selected period</div></div>${list(a.bestRange)}</div>
+    <div class="grid3">
+      <div class="card"><div class="pad" style="padding-bottom:6px"><h2 style="margin:0">Last 3 days</h2><div class="small muted">▲▼ rank vs 3–6 days ago</div></div>${list(a.best[0], true)}</div>
+      <div class="card"><div class="pad" style="padding-bottom:6px"><h2 style="margin:0">3–6 days ago</h2><div class="small muted">Units sold</div></div>${list(a.best[1])}</div>
+      <div class="card"><div class="pad" style="padding-bottom:6px"><h2 style="margin:0">6–9 days ago</h2><div class="small muted">Units sold</div></div>${list(a.best[2])}</div>
+    </div>
+    <div class="card"><div class="pad"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Orders by state</h2><span class="small muted">${label} · all collection types</span></div>
+      ${stateMap(a.states)}</div></div>
   </div>`);
-  $('#adate').onchange = e => { AN.date = e.target.value; viewAnalytics(); };
+  document.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { AN.preset = b.dataset.pr; if (AN.preset !== 'custom') viewAnalytics(); else { AN.from = R.from; AN.to = R.to; viewAnalytics(); } });
+  if ($('#capply')) $('#capply').onclick = () => { AN.from = $('#cfrom').value; AN.to = $('#cto').value; viewAnalytics(); };
   $('#acat').onchange = e => { AN.category = e.target.value; viewAnalytics(); };
-  document.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => { AN.slowDays = +b.dataset.sd; viewAnalytics(); });
+  $('#atop').onchange = e => { AN.top = +e.target.value; viewAnalytics(); };
+  bindStateMap(a.states);
 }
-function hourChart(hours, prev) {
-  const W = 720, H = 200, pl = 28, pb = 22, pt = 10, bw = (W - pl) / 24;
-  const max = Math.max(4, ...hours.map(h => h.orders), ...prev.map(h => h.orders));
+function seriesChart(cur, prev, single) {
+  const W = 760, H = 220, pl = 32, pb = 24, pt = 10, n = cur.length, bw = (W - pl) / n;
+  const max = Math.max(4, ...cur.map(h => h.orders), ...prev.map(h => h.orders));
   const step = Math.ceil(max / 4), top = step * 4, y = v => pt + (H - pt - pb) * (1 - v / top);
-  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Orders by hour">`;
-  for (let i = 0; i <= 4; i++) { const v = step * i; s += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#ebebeb"/><text x="${pl - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#8a8a8a">${v}</text>`; }
-  hours.forEach((h, i) => {
-    const x = pl + i * bw, p = prev[i].orders;
-    if (p) s += `<rect x="${x + bw * .14}" y="${y(p)}" width="${bw * .34}" height="${y(0) - y(p)}" rx="2" fill="#c9d7ea"><title>${i}:00 previous day: ${p}</title></rect>`;
-    if (h.orders) s += `<rect x="${x + bw * .5}" y="${y(h.orders)}" width="${bw * .36}" height="${y(0) - y(h.orders)}" rx="2" fill="#2c6ecb"><title>${i}:00 — ${h.orders} orders, ${inr0(h.revenue)}</title></rect>`;
-    if (i % 2 === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" font-size="10" text-anchor="middle" fill="#8a8a8a">${i === 0 ? '12a' : i < 12 ? i + 'a' : i === 12 ? '12p' : (i - 12) + 'p'}</text>`;
+  const every = single ? 2 : Math.ceil(n / 12);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Orders chart">`;
+  for (let i = 0; i <= 4; i++) { const v = step * i; s += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#EFE7DD"/><text x="${pl - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#8d8780">${v}</text>`; }
+  cur.forEach((h, i) => {
+    const x = pl + i * bw, p = (prev[i] || {}).orders || 0;
+    const lab = single ? (i === 0 ? '12a' : i < 12 ? i + 'a' : i === 12 ? '12p' : (i - 12) + 'p') : fmtDay(h.k);
+    if (p) s += `<rect x="${x + bw * .12}" y="${y(p)}" width="${bw * .36}" height="${y(0) - y(p)}" rx="2" fill="#E4D8C8"><title>${single ? i + ':00' : fmtDay(prev[i].k)} (before): ${p} orders</title></rect>`;
+    if (h.orders) s += `<rect x="${x + bw * .5}" y="${y(h.orders)}" width="${bw * .38}" height="${y(0) - y(h.orders)}" rx="2" fill="#770101"><title>${single ? i + ':00' : lab} — ${h.orders} orders, ${inr0(h.revenue)}</title></rect>`;
+    if (i % every === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" font-size="10" text-anchor="middle" fill="#8d8780">${lab}</text>`;
   });
   return s + '</svg>';
+}
+function stateMap(st) {
+  if (st.error) return `<div class="empty">${esc(st.error)}</div>`;
+  const rows = st.rows || [], total = rows.reduce((t, r) => t + r.orders, 0);
+  if (!rows.length) return '<div class="empty">No orders in this period</div>';
+  const max = Math.max(...rows.map(r => r.orders));
+  const by = {}; rows.forEach(r => by[r.state.toLowerCase()] = r);
+  const shade = v => { if (!v) return '#F7F2EB'; const t = Math.pow(v / max, .55); const mix = (a, b) => Math.round(a + (b - a) * t);
+    return `rgb(${mix(239, 119)},${mix(231, 1)},${mix(221, 1)})`; };
+  const svg = window.INDIA_MAP ? `<svg viewBox="${INDIA_MAP.vb}" class="imap" role="img" aria-label="Orders by state">${INDIA_MAP.s.map(([name, d]) => {
+    const r = by[name.toLowerCase()]; return `<path d="${d}" data-st="${esc(name)}" fill="${shade(r ? r.orders : 0)}"/>`; }).join('')}</svg>`
+    : '<div class="empty">Map file not loaded</div>';
+  return `<div class="mapwrap"><div class="mapbox">${svg}<div class="maptip hidden" id="maptip"></div>
+      <div class="maplegend"><span>Fewer</span><i style="background:linear-gradient(90deg,#EFE7DD,#770101)"></i><span>More orders</span></div></div>
+    <div class="statelist"><table>${rows.slice(0, 15).map((r, i) => `<tr data-row="${esc(r.state)}"><td style="width:26px" class="muted small">${i + 1}</td><td>${esc(r.state)}
+      <div class="bar"><i style="width:${Math.max(2, r.orders / max * 100)}%"></i></div></td><td class="num"><b>${r.orders}</b><div class="small muted">${Math.round(r.orders / total * 1000) / 10}%</div></td></tr>`).join('')}</table>
+      ${rows.length > 15 ? `<div class="small muted" style="padding:6px 10px">+ ${rows.length - 15} more states — hover the map</div>` : ''}</div></div>
+    <div class="small muted" style="margin-top:8px">${total.toLocaleString('en-IN')} orders, from Shopify reports (no customer addresses are stored). Map: <a href="https://github.com/VictorCazanave/svg-maps" target="_blank" rel="noopener">svg-maps/india</a>, CC BY 4.0.</div>`;
+}
+function bindStateMap(st) {
+  const tip = $('#maptip'); if (!tip || !st.rows) return;
+  const by = {}, total = st.rows.reduce((t, r) => t + r.orders, 0); st.rows.forEach(r => by[r.state.toLowerCase()] = r);
+  const box = document.querySelector('.mapbox');
+  const show = (name, ev) => { const r = by[name.toLowerCase()];
+    tip.innerHTML = `<b>${esc(name)}</b><br>${r ? `${r.orders} orders · ${inr0(r.sales)}<br><span class="muted">${Math.round(r.orders / total * 1000) / 10}% of orders</span>` : '<span class="muted">No orders</span>'}`;
+    tip.classList.remove('hidden');
+    const b = box.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - b.left + 14, b.width - 170) + 'px'; tip.style.top = (ev.clientY - b.top + 14) + 'px'; };
+  document.querySelectorAll('.imap path').forEach(p => {
+    p.onmousemove = ev => show(p.dataset.st, ev);
+    p.onmouseleave = () => tip.classList.add('hidden');
+  });
+  document.querySelectorAll('[data-row]').forEach(tr => {
+    tr.onmouseenter = () => { const p = document.querySelector(`.imap path[data-st="${CSS.escape(tr.dataset.row)}"]`); if (p) p.classList.add('hl'); };
+    tr.onmouseleave = () => document.querySelectorAll('.imap path.hl').forEach(p => p.classList.remove('hl'));
+  });
+}
+
+/* ============================ DEAD STOCK ============================ */
+const DS = { minStock: 10, days: 10, maxSold: 1, category: '', view: 'skus', slowDays: 10 };
+async function viewDead() {
+  V(`<div class="page"><div class="phead"><h1>Dead stock clearance</h1></div><div class="card">${loading()}</div></div>`);
+  let d;
+  try { d = await api('deadStock', { minStock: DS.minStock, days: DS.days, maxSold: DS.maxSold, category: DS.category }); }
+  catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  const t = d.totals, slow = d.products.filter(p => p.sortDays >= DS.slowDays);
+  V(`<div class="page">
+    <div class="phead"><h1>Dead stock clearance</h1><div class="sp"></div><button class="btn" id="dxls">Download Excel</button></div>
+    <div class="card"><div class="pad row" style="align-items:flex-end">
+      <div class="field" style="margin:0"><label>Stock more than</label><div class="row"><input class="inp" type="number" min="0" id="dmin" value="${DS.minStock}" style="width:80px"><span class="muted">pieces</span></div></div>
+      <div class="field" style="margin:0"><label>No significant sale in last</label><div class="row"><input class="inp" type="number" min="1" max="60" id="ddays" value="${DS.days}" style="width:80px"><span class="muted">days</span></div></div>
+      <div class="field" style="margin:0"><label>"Significant" means more than</label><div class="row"><input class="inp" type="number" min="0" id="dsold" value="${DS.maxSold}" style="width:80px"><span class="muted">units sold</span></div></div>
+      <div class="field" style="margin:0"><label>Collection type</label><select class="inp" id="dcat" style="width:auto"><option value="">All</option>${S.categories.map(c => `<option ${DS.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <button class="btn primary" id="dgo" style="height:32px">Apply</button></div></div>
+    <div class="card"><div class="kpis">
+      <div class="kpi"><div class="l">Dead SKUs</div><div class="v" style="color:var(--maroon)">${t.skus}</div><span class="small muted">sizes with &gt;${d.params.minStock} pcs</span></div>
+      <div class="kpi"><div class="l">Pieces stuck</div><div class="v">${t.units.toLocaleString('en-IN')}</div></div>
+      <div class="kpi"><div class="l">Stock value</div><div class="v">${inr0(t.value)}</div><span class="small muted">at current selling price</span></div>
+      <div class="kpi"><div class="l">Products with no sale</div><div class="v">${t.products}</div><span class="small muted">in ${d.params.days}+ days · ${t.productUnits} pcs</span></div>
+    </div></div>
+    <div class="card">
+      <div class="tabs"><div class="tab ${DS.view === 'skus' ? 'active' : ''}" data-dv="skus">Dead SKUs<span class="n">${d.skus.length}</span></div>
+        <div class="tab ${DS.view === 'slow' ? 'active' : ''}" data-dv="slow">Slow-moving products<span class="n">${slow.length}</span></div></div>
+      ${DS.view === 'skus' ? `
+      <div class="small muted" style="padding:8px 12px;border-bottom:1px solid var(--border)">Active sizes with more than ${d.params.minStock} pieces in stock that sold ${d.params.maxSold ? d.params.maxSold + ' or fewer units' : 'nothing'} in the last ${d.params.days} days. Biggest stock value first.</div>
+      <div class="tw"><table><thead><tr><th>Product</th><th>Size</th><th class="hide-m">SKU</th><th class="num">In stock</th><th class="num">Sold (${d.params.days}d)</th><th class="num">Last sale</th><th class="num">Price</th><th class="num">Stock value</th></tr></thead>
+      <tbody>${d.skus.slice(0, 300).map(v => `<tr><td><div class="pcell">${img(v.img)}<div><a class="b" href="${esc(v.url)}" target="_blank" style="color:inherit">${esc(v.title)}</a>
+        <div class="small muted">${esc(String(v.categories || '').split('|').filter(Boolean).join(', '))}</div></div></div></td>
+        <td><span class="chip">${esc(v.size)}</span></td><td class="hide-m small muted">${esc(v.sku)}</td><td class="num b">${v.stock}</td><td class="num">${v.sold}</td>
+        <td class="num">${v.daysSince === null ? bd(d.window + '+ days', 'r') : bd(v.daysSince + ' days', v.daysSince >= 30 ? 'r' : v.daysSince >= 15 ? 'o' : 'y')}</td>
+        <td class="num">${inr(v.price)}</td><td class="num b">${inr0(v.value)}</td></tr>`).join('') || '<tr><td colspan="8"><div class="empty">No dead stock with these settings 🎉</div></td></tr>'}</tbody></table></div>`
+      : `
+      <div class="filters" style="justify-content:space-between"><span class="small muted">Active products in stock with no sale at all for the chosen days (all sizes together).</span>
+        <div class="seg">${[10, 15, 30].map(n => `<button class="${DS.slowDays === n ? 'on' : ''}" data-sd="${n}">${n}+ days</button>`).join('')}</div></div>
+      <div class="tw"><table><thead><tr><th>Product</th><th class="num">Stock</th><th class="hide-m">Sizes in stock</th><th class="num">Price</th><th class="num">Days since last sale</th></tr></thead>
+      <tbody>${slow.slice(0, 300).map(p => `<tr><td><div class="pcell">${img(p.img)}<div><a class="b" href="${esc(p.url)}" target="_blank" style="color:inherit">${esc(p.title)}</a>
+        <div class="small muted">${esc(String(p.categories || '').split('|').filter(Boolean).join(', '))}</div></div></div></td>
+        <td class="num b">${p.stock}</td><td class="hide-m small muted">${esc(p.sizes)}</td><td class="num">${inr(p.price)}</td>
+        <td class="num">${bd(p.daysSince + ' days', p.sortDays >= 30 ? 'r' : p.sortDays >= 15 ? 'o' : 'y')}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Nothing slow-moving 🎉</div></td></tr>'}</tbody></table></div>`}
+    </div>
+    <div class="small muted">Sales are counted from the last ${d.window} days of orders. Products added fewer than ${d.params.days} days ago are left out.</div>
+  </div>`);
+  const read = () => { DS.minStock = +$('#dmin').value || 0; DS.days = Math.max(1, +$('#ddays').value || 10); DS.maxSold = Math.max(0, +$('#dsold').value || 0); DS.category = $('#dcat').value; };
+  $('#dgo').onclick = () => { read(); viewDead(); };
+  $('#dcat').onchange = () => { read(); viewDead(); };
+  document.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { DS.view = b.dataset.dv; viewDead(); });
+  document.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => { DS.slowDays = +b.dataset.sd; viewDead(); });
+  $('#dxls').onclick = () => deadExcel(d, slow);
+}
+async function deadExcel(d, slow) {
+  try { await loadXlsx(); } catch (e) { return toast(e.message, 1); }
+  const fmt = iso => iso ? new Date(iso).toLocaleDateString('en-IN', Object.assign({ dateStyle: 'medium' }, IST)) : '';
+  const wb = XLSX.utils.book_new();
+  const a = XLSX.utils.json_to_sheet(d.skus.map(v => ({ 'Product': v.title, 'Size': v.size, 'SKU': v.sku, 'Collection type': String(v.categories || '').split('|').join(', '),
+    'In stock': v.stock, ['Sold in ' + d.params.days + ' days']: v.sold, 'Last sale': v.lastSale ? fmt(v.lastSale) : 'none in ' + d.window + ' days',
+    'Price (₹)': v.price, 'Stock value (₹)': Math.round(v.value), 'Clearance action (fill)': '' })));
+  a['!cols'] = [36, 8, 18, 18, 9, 12, 16, 10, 14, 24].map(w => ({ wch: w })); a['!autofilter'] = { ref: a['!ref'] };
+  XLSX.utils.book_append_sheet(wb, a, 'Dead SKUs');
+  const b = XLSX.utils.json_to_sheet(slow.map(p => ({ 'Product': p.title, 'Collection type': String(p.categories || '').split('|').join(', '), 'Stock': p.stock, 'Sizes in stock': p.sizes,
+    'Price (₹)': p.price, 'Days since last sale': p.daysSince, 'Stock value (₹)': Math.round(p.value) })));
+  b['!cols'] = [36, 18, 8, 40, 10, 12, 14].map(w => ({ wch: w }));
+  XLSX.utils.book_append_sheet(wb, b, 'Slow-moving products');
+  XLSX.writeFile(wb, `Rawayi-dead-stock-${istDate(new Date())}.xlsx`);
+  toast(`Downloaded ${d.skus.length} SKUs`);
 }
 
 /* ============================ NDR ============================ */
@@ -963,55 +1112,6 @@ async function viewLinks() {
 }
 function copy(t) { navigator.clipboard.writeText(t).then(() => toast('Link copied'), () => prompt('Copy this link', t)); }
 
-/* ============================ AI ============================ */
-const AI_SUGGEST = ['Which products should I push in Meta ads this week?', 'Which slow-moving products should go on sale, and at what discount?',
-  'Which sizes do I need to restock first?', 'Plan a weekend sale for linen shirts', 'Which 2 products should I pin on top of each collection?',
-  'What time of day should I schedule ads and offers?'];
-function viewAI() {
-  const render = () => {
-    $('#aiLog').innerHTML = S.aiHistory.length ? S.aiHistory.map(m => `<div class="ai-msg ${m.role}">${m.role === 'user' ? esc(m.content) : md(m.content)}</div>`).join('')
-      : `<div class="pad muted">Ask anything about what to sell, discount, restock or advertise. Answers use your live orders and stock from the last ${45} days.</div>`;
-  };
-  V(`<div class="page narrow"><div class="phead"><h1>Sale recommendations</h1><span class="bd bl">AI</span><div class="sp"></div>
-      ${'<button class="btn" id="aiClear">New chat</button>'}</div>
-    <div class="card"><div id="aiLog"></div></div>
-    <div class="card"><div class="pad">
-      <div class="suggest" style="margin-bottom:10px">${AI_SUGGEST.map(s => `<button>${esc(s)}</button>`).join('')}</div>
-      <textarea class="inp" id="aiq" style="font-family:inherit;font-size:13px;min-height:70px" placeholder="e.g. Which kurtas should I discount before the wedding season ends?"></textarea>
-      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn primary" id="aigo">Ask</button></div></div></div></div>`);
-  render();
-  const ask = async q => {
-    if (!q) return;
-    const b = $('#aigo'); b.disabled = true;
-    S.aiHistory.push({ role: 'user', content: q }); render();
-    $('#aiLog').insertAdjacentHTML('beforeend', '<div class="ai-msg" id="aiw"><span class="spin"></span> <span class="muted">Reading your store data…</span></div>');
-    try { const r = await api('ai', { prompt: q, history: S.aiHistory.slice(0, -1) }); S.aiHistory.push({ role: 'assistant', content: r.answer }); $('#aiq').value = ''; }
-    catch (e) { S.aiHistory.pop(); toast(e.message, 1); }
-    finally { b.disabled = false; render(); }
-  };
-  document.querySelectorAll('.suggest button').forEach(b => b.onclick = () => ask(b.textContent));
-  $('#aigo').onclick = () => ask($('#aiq').value.trim());
-  $('#aiq').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ask($('#aiq').value.trim()); };
-  $('#aiClear').onclick = () => { S.aiHistory = []; render(); };
-}
-function md(src) {
-  const lines = esc(src).split('\n'); let out = '', list = null, tbl = [];
-  const inline = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
-  const flushT = () => { if (!tbl.length) return; const rows = tbl.filter(r => !/^\|?\s*:?-{2,}/.test(r)).map(r => r.replace(/^\||\|$/g, '').split('|'));
-    out += '<table>' + rows.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + inline(c.trim()) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>'; tbl = []; };
-  const flushL = () => { if (list) { out += `</${list}>`; list = null; } };
-  lines.forEach(l => {
-    if (/^\s*\|/.test(l)) { flushL(); tbl.push(l.trim()); return; } flushT();
-    let m;
-    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { flushL(); out += `<h3>${inline(m[2])}</h3>`; }
-    else if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (list !== 'ul') { flushL(); out += '<ul>'; list = 'ul'; } out += `<li>${inline(m[1])}</li>`; }
-    else if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { flushL(); out += '<ol>'; list = 'ol'; } out += `<li>${inline(m[1])}</li>`; }
-    else if (!l.trim()) flushL();
-    else { flushL(); out += `<p>${inline(l)}</p>`; }
-  });
-  flushL(); flushT(); return out;
-}
-
 /* ============================ USERS ============================ */
 async function viewUsers() {
   if (!isAdmin()) return V('<div class="page"><div class="card"><div class="empty">Only admins can manage users.</div></div></div>');
@@ -1106,18 +1206,36 @@ const Mock = (() => {
     collections: () => cats.map((c, i) => ({ id: 'gid://shopify/Collection/' + (70 + i), title: c + 's', handle: c.toLowerCase().replace(/ /g, '-') + 's', sortOrder: i ? 'MANUAL' : 'BEST_SELLING', count: prods.filter(p => p.cat === c).length, image: '' })),
     collection: r => { const i = +gidNum(r.id) - 70, c = cats[i] || cats[0]; return { id: r.id, title: c + 's', handle: 'x', sortOrder: 'MANUAL', count: 3, url: '#', adminUrl: '#', products: prods.filter(p => p.cat === c).map(p => ({ id: p.id, title: p.title, status: p.status, inventory: p.stock.reduce((a, b) => a + b, 0), image: '' })) }; },
     collectionReorder: r => H.collection(r), collectionSort: r => H.collection(r),
-    analytics: r => { const day = r.date || istDate(new Date()), prev = istDate(new Date(new Date(day + 'T12:00:00+05:30') - 864e5));
-      const hours = [...Array(24)].map((_, h) => ({ h, orders: 0, revenue: 0, units: 0 })), prevHours = [...Array(24)].map((_, h) => ({ h, orders: 0, revenue: 0 }));
-      const kpi = { orders: 0, revenue: 0, units: 0, cod: 0, prepaid: 0, partial: 0 };
-      orders.forEach(o => { const d = istDate(o.createdAt), h = +new Date(o.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false });
-        if (r.category && !o.categories.includes(r.category)) return;
-        if (d === day) { hours[h].orders++; hours[h].revenue += o.total; kpi.orders++; kpi.revenue += o.total; kpi.units += o.lines.length; o.payment === 'COD' ? kpi.cod++ : o.payment === 'Prepaid' ? kpi.prepaid++ : kpi.partial++; }
-        if (d === prev) prevHours[h].orders++; });
+    analytics: r => { const today = istDate(new Date()), D = x => new Date(x + 'T12:00:00+05:30'), add = (x, n) => istDate(new Date(D(x).getTime() + n * 864e5));
+      let from = today, to = today; if (r.preset === 'yesterday') from = to = add(today, -1); if (r.preset === 'week') from = add(today, -((D(today).getDay() + 6) % 7));
+      if (r.preset === 'month') from = today.slice(0, 8) + '01'; if (r.preset === 'lastmonth') { to = add(today.slice(0, 8) + '01', -1); from = to.slice(0, 8) + '01'; }
+      if (r.preset === 'custom') { from = r.from || today; to = r.to || from; }
+      const days = Math.round((D(to) - D(from)) / 864e5) + 1, prevFrom = add(from, -days), prevTo = add(from, -1), single = from === to;
+      const keys = single ? [...Array(24)].map((_, h) => String(h)) : [...Array(days)].map((_, i) => add(from, i));
+      const pkeys = single ? keys : [...Array(days)].map((_, i) => add(prevFrom, i));
+      const series = keys.map(k => ({ k, orders: 0, revenue: 0 })), prevSeries = pkeys.map(k => ({ k, orders: 0, revenue: 0 }));
+      const kpi = { orders: 0, revenue: 0, units: 0, cod: 0, prepaid: 0, partial: 0, cancelled: 0 }, prev = { orders: 0, revenue: 0, units: 0 }, bm = {};
+      orders.forEach(o => { const d = istDate(o.createdAt), h = String(+new Date(o.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }) % 24);
+        if (r.category && !o.categories.includes(r.category)) return; const key = single ? h : d;
+        if (d >= from && d <= to) { const i = keys.indexOf(key); if (i >= 0) { series[i].orders++; series[i].revenue += o.total; } kpi.orders++; kpi.revenue += o.total; kpi.units += o.lines.length;
+          o.payment === 'COD' ? kpi.cod++ : o.payment === 'Prepaid' ? kpi.prepaid++ : kpi.partial++;
+          o.lines.forEach(l => { const p = prods.find(x => x.id === l.pid); (bm[l.pid] = bm[l.pid] || { pid: l.pid, title: l.title, img: '', units: 0, stock: p.stock.reduce((a, b) => a + b, 0), url: p.url }).units++; }); }
+        else if (d >= prevFrom && d <= prevTo) { prev.orders++; prev.revenue += o.total; prev.units += o.lines.length; const i = pkeys.indexOf(key); if (i >= 0) prevSeries[i].orders++; } });
       const win = [0, 1, 2].map(w => { const m = {}; orders.forEach(o => { const a = (Date.now() - new Date(o.createdAt)) / 864e5; if (a >= w * 3 && a < w * 3 + 3) o.lines.forEach(l => { const p = prods.find(x => x.id === l.pid); if (r.category && p.cat !== r.category) return; (m[l.pid] = m[l.pid] || { pid: l.pid, title: l.title, img: '', units: 0, stock: p.stock.reduce((a, b) => a + b, 0), url: p.url }).units++; }); });
         return Object.values(m).sort((a, b) => b.units - a.units); });
       const rk = win[1].reduce((o, e, i) => (o[e.pid] = i + 1, o), {}); win[0].forEach(e => e.prevRank = rk[e.pid] || null);
-      const slow = prods.slice(10).map((p, i) => ({ title: p.title, img: '', url: p.url, stock: p.stock.reduce((a, b) => a + b, 0), sizes: sizes.map((s, j) => s + ' (' + p.stock[j] + ')').join(', '), price: p.price, categories: p.cat, daysSince: [12, 17, 22, 31, 46][i] || 13, sortDays: [12, 17, 22, 31, 46][i] || 13 }));
-      return { day, prevDay: prev, hours, prevHours, kpi, best: win, slow }; },
+      const st = [['Maharashtra', 660], ['Karnataka', 422], ['Telangana', 363], ['Gujarat', 249], ['Tamil Nadu', 188], ['Andhra Pradesh', 165], ['Uttar Pradesh', 163], ['Kerala', 134], ['Madhya Pradesh', 109], ['Rajasthan', 91],
+        ['West Bengal', 88], ['Delhi', 87], ['Odisha', 75], ['Haryana', 61], ['Chhattisgarh', 41], ['Goa', 32], ['Jharkhand', 29], ['Bihar', 27], ['Punjab', 24], ['Uttarakhand', 17], ['Assam', 7], ['Himachal Pradesh', 5], ['Chandigarh', 3]];
+      const f = Math.max(.02, days / 29);
+      return { range: { from, to, days, prevFrom, prevTo, today }, single, series, prevSeries, kpi, prev, bestRange: Object.values(bm).sort((a, b) => b.units - a.units), best: win,
+        states: { rows: st.map(([state, n]) => ({ state, orders: Math.max(1, Math.round(n * f)), sales: Math.round(n * f * 1600) })) }, oldestOrder: add(today, -59) }; },
+    deadStock: r => { const minStock = r.minStock ?? 10, days = r.days || 10, maxSold = r.maxSold ?? 1;
+      const skus = []; prods.forEach((p, pi) => sizes.forEach((sz, i) => { const stock = p.stock[i] + (pi > 8 ? 12 : 0); const sold = (pi + i) % 4 === 0 ? 2 : (pi + i) % 3 === 0 ? 1 : 0;
+        if (p.status === 'ACTIVE' && stock > minStock && sold <= maxSold && (!r.category || p.cat === r.category)) skus.push({ title: p.title, size: sz, sku: 'RAW-' + p.id.slice(-4) + '-' + sz, img: '', url: p.url, categories: p.cat, stock, sold, price: p.price, value: stock * p.price,
+          daysSince: sold ? 3 + (pi % 5) : pi > 11 ? null : 11 + pi, lastSale: '' }); }));
+      skus.sort((a, b) => b.value - a.value);
+      const products = prods.slice(9).filter(p => p.status === 'ACTIVE' && (!r.category || p.cat === r.category)).map((p, i) => ({ title: p.title, img: '', url: p.url, stock: p.stock.reduce((a, b) => a + b, 0) + 60, sizes: sizes.map((s, j) => s + ' (' + (p.stock[j] + 12) + ')').join(', '), price: p.price, categories: p.cat, daysSince: [12, 17, 22, 31, '60+'][i] || 13, sortDays: [12, 17, 22, 31, 999][i] || 13, value: 60 * p.price }));
+      return { params: { minStock, days, maxSold }, skus, products, totals: { skus: skus.length, units: skus.reduce((s, v) => s + v.stock, 0), value: skus.reduce((s, v) => s + v.value, 0), products: products.length, productUnits: products.reduce((s, p) => s + p.stock, 0) }, window: 60 }; },
     picklistSuggest: () => { const u = orders.filter(TABS.unfulfilled).sort((a, b) => a.num - b.num); return u.length ? { from: u[0].num, to: u[u.length - 1].num, count: u.length, units: u.reduce((s, o) => s + o.lines.length, 0), lastPicklist: picks[picks.length - 1] || null } : { count: 0 }; },
     picklistBuild: r => { const f = +String(r.from).replace(/\D/g, ''), t = +String(r.to).replace(/\D/g, ''); if (!f || !t) throw new Error('Enter both From and To order numbers.');
       const all = orders.filter(o => o.num >= Math.min(f, t) && o.num <= Math.max(f, t)), open = all.filter(TABS.unfulfilled).sort((a, b) => a.num - b.num), it = {};
@@ -1143,7 +1261,7 @@ const Mock = (() => {
       const h = r.collectionUrl.split('collections/')[1].split(/[?#/]/)[0], x = { createdAt: new Date().toISOString(), createdBy: 'admin', sourceCollection: h, product1: r.product1.split('products/')[1], product2: r.product2.split('products/')[1], url: 'https://rawayi.com/collections/' + (r.handle || h + '-' + r.product1.split('products/')[1].split('-').slice(0, 2).join('-')) };
       links.push(x); return x; },
     creativeLinks: () => links.slice().reverse(),
-    ai: r => ({ answer: '### Demo answer\nConnect the backend and add your AI key to get real answers.\n\n**Push in ads this week**\n- Light Chocolate Linen Shirt — top seller 3 days running, 220 in stock\n- Cream Linen Shirt — climbing (▲ 3 places)\n\n**Discount to clear**\n| Product | Stock | Idle days | Suggested |\n|---|---|---|---|\n| Ivory Textured Shirt | 84 | 46 | 25% off |\n| White Linen Pants | 61 | 31 | Bundle with a shirt |' }),
+    _ai: r => ({ answer: '### Demo answer\nConnect the backend and add your AI key to get real answers.\n\n**Push in ads this week**\n- Light Chocolate Linen Shirt — top seller 3 days running, 220 in stock\n- Cream Linen Shirt — climbing (▲ 3 places)\n\n**Discount to clear**\n| Product | Stock | Idle days | Suggested |\n|---|---|---|---|\n| Ivory Textured Shirt | 84 | 46 | 25% off |\n| White Linen Pants | 61 | 31 | Bundle with a shirt |' }),
     users: () => [{ username: 'admin', name: 'Demo Admin', role: 'admin', createdAt: new Date(Date.now() - 30 * 864e5).toISOString() }, { username: 'packer1', name: 'Ravi (Packing)', role: 'staff', createdAt: new Date(Date.now() - 9 * 864e5).toISOString() }],
     userCreate: () => true, userDelete: () => true, userPassword: () => true, syncNow: () => ({ lastSync: new Date().toISOString() })
   };
