@@ -203,7 +203,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
       <div id="lerr" class="small" style="color:var(--r-tx);margin-bottom:10px"></div>
       <button class="btn primary" id="lbtn" style="width:100%;justify-content:center;height:36px">Log in</button>
     </form>
-    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.3 · <a href="classic.html">Classic tracker</a></div>
+    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.4 · <a href="classic.html">Classic tracker</a></div>
   </div>
 </div>
 
@@ -862,13 +862,13 @@ function bindStateMap(st) {
 }
 
 /* ============================ DEAD STOCK ============================ */
-const DS = { minStock: 10, days: 10, maxSold: 1, category: '', view: 'skus', slowDays: 10 };
+const DS = { minStock: 10, days: 10, maxSold: 1, category: '' };
 async function viewDead() {
   V(`<div class="page"><div class="phead"><h1>Dead stock clearance</h1></div><div class="card">${loading()}</div></div>`);
   let d;
   try { d = await api('deadStock', { minStock: DS.minStock, days: DS.days, maxSold: DS.maxSold, category: DS.category }); }
   catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
-  const t = d.totals, slow = d.products.filter(p => p.sortDays >= DS.slowDays);
+  const t = d.totals, P = d.params;
   V(`<div class="page">
     <div class="phead"><h1>Dead stock clearance</h1><div class="sp"></div><button class="btn" id="dxls">Download Excel</button></div>
     <div class="card"><div class="pad row" style="align-items:flex-end">
@@ -878,54 +878,39 @@ async function viewDead() {
       <div class="field" style="margin:0"><label>Collection type</label><select class="inp" id="dcat" style="width:auto"><option value="">All</option>${S.categories.map(c => `<option ${DS.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
       <button class="btn primary" id="dgo" style="height:32px">Apply</button></div></div>
     <div class="card"><div class="kpis">
-      <div class="kpi"><div class="l">Dead SKUs</div><div class="v" style="color:var(--maroon)">${t.skus}</div><span class="small muted">sizes with &gt;${d.params.minStock} pcs</span></div>
+      <div class="kpi"><div class="l">Slow-moving SKUs</div><div class="v" style="color:var(--maroon)">${t.skus}</div><span class="small muted">across ${t.products} products</span></div>
       <div class="kpi"><div class="l">Pieces stuck</div><div class="v">${t.units.toLocaleString('en-IN')}</div></div>
-      <div class="kpi"><div class="l">Stock value</div><div class="v">${inr0(t.value)}</div><span class="small muted">at current selling price</span></div>
-      <div class="kpi"><div class="l">Products with no sale</div><div class="v">${t.products}</div><span class="small muted">in ${d.params.days}+ days · ${t.productUnits} pcs</span></div>
+      <div class="kpi"><div class="l">Stock value at cost</div><div class="v">${inr0(t.value)}</div><span class="small muted">${t.noCost ? t.noCost + ' SKUs have no cost per item in Shopify' : 'cost per item × pieces'}</span></div>
     </div></div>
     <div class="card">
-      <div class="tabs"><div class="tab ${DS.view === 'skus' ? 'active' : ''}" data-dv="skus">Dead SKUs<span class="n">${d.skus.length}</span></div>
-        <div class="tab ${DS.view === 'slow' ? 'active' : ''}" data-dv="slow">Slow-moving products<span class="n">${slow.length}</span></div></div>
-      ${DS.view === 'skus' ? `
-      <div class="small muted" style="padding:8px 12px;border-bottom:1px solid var(--border)">Active sizes with more than ${d.params.minStock} pieces in stock that sold ${d.params.maxSold ? d.params.maxSold + ' or fewer units' : 'nothing'} in the last ${d.params.days} days. Biggest stock value first.</div>
-      <div class="tw"><table><thead><tr><th>Product</th><th>Size</th><th class="hide-m">SKU</th><th class="num">In stock</th><th class="num">Sold (${d.params.days}d)</th><th class="num">Last sale</th><th class="num">Price</th><th class="num">Stock value</th></tr></thead>
-      <tbody>${d.skus.slice(0, 300).map(v => `<tr><td><div class="pcell">${img(v.img)}<div><a class="b" href="${esc(v.url)}" target="_blank" style="color:inherit">${esc(v.title)}</a>
+      <div class="filters"><span class="b" style="margin-left:4px">Slow-moving SKUs</span>
+        <span class="small muted">· active sizes with more than ${P.minStock} pieces that sold ${P.maxSold ? P.maxSold + ' or fewer units' : 'nothing'} in the last ${P.days} days · highest value at cost first</span></div>
+      <div class="tw"><table><thead><tr><th>Product</th><th>Size</th><th class="hide-m">SKU</th><th class="num">In stock</th><th class="num">Sold (${P.days}d)</th><th class="num">Last sale</th><th class="num">Cost / item</th><th class="num hide-m">Selling price</th><th class="num">Value at cost</th></tr></thead>
+      <tbody>${d.skus.slice(0, 400).map(v => `<tr><td><div class="pcell">${img(v.img)}<div><a class="b" href="${esc(v.url)}" target="_blank" style="color:inherit">${esc(v.title)}</a>
         <div class="small muted">${esc(String(v.categories || '').split('|').filter(Boolean).join(', '))}</div></div></div></td>
         <td><span class="chip">${esc(v.size)}</span></td><td class="hide-m small muted">${esc(v.sku)}</td><td class="num b">${v.stock}</td><td class="num">${v.sold}</td>
         <td class="num">${v.daysSince === null ? bd(d.window + '+ days', 'r') : bd(v.daysSince + ' days', v.daysSince >= 30 ? 'r' : v.daysSince >= 15 ? 'o' : 'y')}</td>
-        <td class="num">${inr(v.price)}</td><td class="num b">${inr0(v.value)}</td></tr>`).join('') || '<tr><td colspan="8"><div class="empty">No dead stock with these settings 🎉</div></td></tr>'}</tbody></table></div>`
-      : `
-      <div class="filters" style="justify-content:space-between"><span class="small muted">Active products in stock with no sale at all for the chosen days (all sizes together).</span>
-        <div class="seg">${[10, 15, 30].map(n => `<button class="${DS.slowDays === n ? 'on' : ''}" data-sd="${n}">${n}+ days</button>`).join('')}</div></div>
-      <div class="tw"><table><thead><tr><th>Product</th><th class="num">Stock</th><th class="hide-m">Sizes in stock</th><th class="num">Price</th><th class="num">Days since last sale</th></tr></thead>
-      <tbody>${slow.slice(0, 300).map(p => `<tr><td><div class="pcell">${img(p.img)}<div><a class="b" href="${esc(p.url)}" target="_blank" style="color:inherit">${esc(p.title)}</a>
-        <div class="small muted">${esc(String(p.categories || '').split('|').filter(Boolean).join(', '))}</div></div></div></td>
-        <td class="num b">${p.stock}</td><td class="hide-m small muted">${esc(p.sizes)}</td><td class="num">${inr(p.price)}</td>
-        <td class="num">${bd(p.daysSince + ' days', p.sortDays >= 30 ? 'r' : p.sortDays >= 15 ? 'o' : 'y')}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">Nothing slow-moving 🎉</div></td></tr>'}</tbody></table></div>`}
+        <td class="num">${v.cost === null ? '<span class="muted">not set</span>' : inr(v.cost)}</td><td class="num hide-m muted">${inr(v.price)}</td>
+        <td class="num b">${v.value === null ? '—' : inr0(v.value)}</td></tr>`).join('') || '<tr><td colspan="9"><div class="empty">No slow-moving stock with these settings 🎉</div></td></tr>'}</tbody></table></div>
     </div>
-    <div class="small muted">Sales are counted from the last ${d.window} days of orders. Products added fewer than ${d.params.days} days ago are left out.</div>
+    <div class="small muted">Sales are counted from the last ${d.window} days of orders. Sizes added fewer than ${P.days} days ago are left out. Cost per item comes from each product's "Cost per item" in Shopify.</div>
   </div>`);
   const read = () => { DS.minStock = +$('#dmin').value || 0; DS.days = Math.max(1, +$('#ddays').value || 10); DS.maxSold = Math.max(0, +$('#dsold').value || 0); DS.category = $('#dcat').value; };
   $('#dgo').onclick = () => { read(); viewDead(); };
   $('#dcat').onchange = () => { read(); viewDead(); };
-  document.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { DS.view = b.dataset.dv; viewDead(); });
-  document.querySelectorAll('[data-sd]').forEach(b => b.onclick = () => { DS.slowDays = +b.dataset.sd; viewDead(); });
-  $('#dxls').onclick = () => deadExcel(d, slow);
+  $('#dxls').onclick = () => deadExcel(d);
 }
-async function deadExcel(d, slow) {
+async function deadExcel(d) {
+  if (!d.skus.length) return toast('Nothing to download', 1);
   try { await loadXlsx(); } catch (e) { return toast(e.message, 1); }
   const fmt = iso => iso ? new Date(iso).toLocaleDateString('en-IN', Object.assign({ dateStyle: 'medium' }, IST)) : '';
   const wb = XLSX.utils.book_new();
   const a = XLSX.utils.json_to_sheet(d.skus.map(v => ({ 'Product': v.title, 'Size': v.size, 'SKU': v.sku, 'Collection type': String(v.categories || '').split('|').join(', '),
     'In stock': v.stock, ['Sold in ' + d.params.days + ' days']: v.sold, 'Last sale': v.lastSale ? fmt(v.lastSale) : 'none in ' + d.window + ' days',
-    'Price (₹)': v.price, 'Stock value (₹)': Math.round(v.value), 'Clearance action (fill)': '' })));
-  a['!cols'] = [36, 8, 18, 18, 9, 12, 16, 10, 14, 24].map(w => ({ wch: w })); a['!autofilter'] = { ref: a['!ref'] };
-  XLSX.utils.book_append_sheet(wb, a, 'Dead SKUs');
-  const b = XLSX.utils.json_to_sheet(slow.map(p => ({ 'Product': p.title, 'Collection type': String(p.categories || '').split('|').join(', '), 'Stock': p.stock, 'Sizes in stock': p.sizes,
-    'Price (₹)': p.price, 'Days since last sale': p.daysSince, 'Stock value (₹)': Math.round(p.value) })));
-  b['!cols'] = [36, 18, 8, 40, 10, 12, 14].map(w => ({ wch: w }));
-  XLSX.utils.book_append_sheet(wb, b, 'Slow-moving products');
-  XLSX.writeFile(wb, `Rawayi-dead-stock-${istDate(new Date())}.xlsx`);
+    'Cost per item (₹)': v.cost === null ? '' : v.cost, 'Selling price (₹)': v.price, 'Value at cost (₹)': v.value === null ? '' : Math.round(v.value), 'Clearance action (fill)': '' })));
+  a['!cols'] = [36, 8, 18, 18, 9, 12, 16, 13, 13, 15, 24].map(w => ({ wch: w })); a['!autofilter'] = { ref: a['!ref'] };
+  XLSX.utils.book_append_sheet(wb, a, 'Slow-moving SKUs');
+  XLSX.writeFile(wb, `Rawayi-slow-moving-SKUs-${istDate(new Date())}.xlsx`);
   toast(`Downloaded ${d.skus.length} SKUs`);
 }
 
@@ -1231,11 +1216,12 @@ const Mock = (() => {
         states: { rows: st.map(([state, n]) => ({ state, orders: Math.max(1, Math.round(n * f)), sales: Math.round(n * f * 1600) })) }, oldestOrder: add(today, -59) }; },
     deadStock: r => { const minStock = r.minStock ?? 10, days = r.days || 10, maxSold = r.maxSold ?? 1;
       const skus = []; prods.forEach((p, pi) => sizes.forEach((sz, i) => { const stock = p.stock[i] + (pi > 8 ? 12 : 0); const sold = (pi + i) % 4 === 0 ? 2 : (pi + i) % 3 === 0 ? 1 : 0;
-        if (p.status === 'ACTIVE' && stock > minStock && sold <= maxSold && (!r.category || p.cat === r.category)) skus.push({ title: p.title, size: sz, sku: 'RAW-' + p.id.slice(-4) + '-' + sz, img: '', url: p.url, categories: p.cat, stock, sold, price: p.price, value: stock * p.price,
+        const cost = pi === 13 ? null : Math.round(p.price * .32 / 10) * 10;
+        if (p.status === 'ACTIVE' && stock > minStock && sold <= maxSold && (!r.category || p.cat === r.category)) skus.push({ pid: p.id, title: p.title, size: sz, sku: 'RAW-' + p.id.slice(-4) + '-' + sz, img: '', url: p.url, categories: p.cat, stock, sold, price: p.price, cost, value: cost === null ? null : stock * cost,
           daysSince: sold ? 3 + (pi % 5) : pi > 11 ? null : 11 + pi, lastSale: '' }); }));
-      skus.sort((a, b) => b.value - a.value);
-      const products = prods.slice(9).filter(p => p.status === 'ACTIVE' && (!r.category || p.cat === r.category)).map((p, i) => ({ title: p.title, img: '', url: p.url, stock: p.stock.reduce((a, b) => a + b, 0) + 60, sizes: sizes.map((s, j) => s + ' (' + (p.stock[j] + 12) + ')').join(', '), price: p.price, categories: p.cat, daysSince: [12, 17, 22, 31, '60+'][i] || 13, sortDays: [12, 17, 22, 31, 999][i] || 13, value: 60 * p.price }));
-      return { params: { minStock, days, maxSold }, skus, products, totals: { skus: skus.length, units: skus.reduce((s, v) => s + v.stock, 0), value: skus.reduce((s, v) => s + v.value, 0), products: products.length, productUnits: products.reduce((s, p) => s + p.stock, 0) }, window: 60 }; },
+      skus.sort((a, b) => (b.value || 0) - (a.value || 0));
+      return { params: { minStock, days, maxSold }, skus, totals: { skus: skus.length, units: skus.reduce((s, v) => s + v.stock, 0), value: skus.reduce((s, v) => s + (v.value || 0), 0),
+        noCost: skus.filter(v => v.value === null).length, products: new Set(skus.map(v => v.pid)).size }, window: 60 }; },
     picklistSuggest: () => { const u = orders.filter(TABS.unfulfilled).sort((a, b) => a.num - b.num); return u.length ? { from: u[0].num, to: u[u.length - 1].num, count: u.length, units: u.reduce((s, o) => s + o.lines.length, 0), lastPicklist: picks[picks.length - 1] || null } : { count: 0 }; },
     picklistBuild: r => { const f = +String(r.from).replace(/\D/g, ''), t = +String(r.to).replace(/\D/g, ''); if (!f || !t) throw new Error('Enter both From and To order numbers.');
       const all = orders.filter(o => o.num >= Math.min(f, t) && o.num <= Math.max(f, t)), open = all.filter(TABS.unfulfilled).sort((a, b) => a.num - b.num), it = {};
