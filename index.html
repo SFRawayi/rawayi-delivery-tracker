@@ -207,7 +207,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
       <div id="lerr" class="small" style="color:var(--r-tx);margin-bottom:10px"></div>
       <button class="btn primary" id="lbtn" style="width:100%;justify-content:center;height:36px">Log in</button>
     </form>
-    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.6 · <a href="classic.html">Classic tracker</a></div>
+    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.8 · <a href="classic.html">Classic tracker</a></div>
   </div>
 </div>
 
@@ -326,6 +326,7 @@ const IC = {
   pack: '<path d="M10 2l7.5 3.3v9.4L10 18l-7.5-3.3V5.3L10 2zm0 1.6L4.9 5.8 10 8l5.1-2.2L10 3.6zM4 7v6.7l5.25 2.3V9.3L4 7zm6.75 9l5.25-2.3V7l-5.25 2.3V16z"/>',
   returns: '<path d="M8 4.5L4 8.5l4 4 1.06-1.06-2.2-2.19H13a2.5 2.5 0 010 5h-2V16h2a4 4 0 000-8H6.86l2.2-2.19L8 4.5z"/>',
   exchange: '<path d="M13.5 3l3.5 3.5-3.5 3.5-1.06-1.06 1.69-1.69H4V5.75h10.13l-1.69-1.69L13.5 3zm-7 7l1.06 1.06-1.69 1.69H16v1.5H5.87l1.69 1.69L6.5 17 3 13.5 6.5 10z"/>',
+  pending: '<path d="M10 2.5a7.5 7.5 0 110 15 7.5 7.5 0 010-15zm0 1.5a6 6 0 100 12 6 6 0 000-12zm-.75 2h1.5v4.19l2.78 2.78-1.06 1.06-3.22-3.22V6z"/>',
   dead: '<path d="M4 4h12v3H4V4zm1 4h10v8a1 1 0 01-1 1H6a1 1 0 01-1-1V8zm3 2v1.5h4V10H8z"/>',
   ndr: '<path d="M10 2.5a7.5 7.5 0 110 15 7.5 7.5 0 010-15zm0 1.5a6 6 0 100 12 6 6 0 000-12zm-.75 2.5h1.5v4.5h-1.5V6.5zm0 5.75h1.5v1.5h-1.5v-1.5z"/>',
   ext: '<path d="M11 3h6v6h-1.5V5.56l-6.47 6.47-1.06-1.06 6.47-6.47H11V3zM4.5 5H9v1.5H4.5v9h9V11H15v4.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 013 15.5v-9A1.5 1.5 0 014.5 5z"/>'
@@ -339,6 +340,7 @@ function renderSide() {
   const cats = S.categories.map(c => `<a class="nav sub ${r === 'orders' && S.orders.category === c ? 'active' : ''}" href="#/orders" data-cat="${esc(c)}">${esc(c)}</a>`).join('');
   $('#side').innerHTML =
     n('orders', 'Orders', 'orders', S.unfulfilled ? `<span class="cnt">${S.unfulfilled}</span>` : '') +
+    n('pending', 'Pending orders', 'pending', S.pendingCount ? `<span class="cnt" style="background:var(--y-bg);color:var(--y-tx)">${S.pendingCount}</span>` : '') +
     n('ndr', 'NDR', 'ndr', S.ndrOpen ? `<span class="cnt" style="background:var(--r-bg);color:var(--r-tx)">${S.ndrOpen}</span>` : '') +
     `<div class="sect">Collection type</div>${cats}` +
     `<div class="sect">Delivery tracker</div>` +
@@ -448,7 +450,7 @@ function route() {
   renderSide();
   window.scrollTo(0, 0);
   const v = { orders: () => p[1] ? viewOrder(p[1]) : viewOrders(), products: () => p[1] ? viewProduct(p[1]) : viewProducts(),
-    collections: () => p[1] ? viewCollection(p[1]) : viewCollections(), analytics: viewAnalytics, ndr: viewNdr, picklist: viewPicklist,
+    collections: () => p[1] ? viewCollection(p[1]) : viewCollections(), analytics: viewAnalytics, ndr: viewNdr, pending: viewPending, picklist: viewPicklist,
     links: viewLinks, dead: viewDead, users: viewUsers, classic: () => viewClassic(p[1]) }[p[0]] || viewOrders;
   v();
 }
@@ -921,6 +923,59 @@ async function deadExcel(d) {
   toast(`Downloaded ${d.products.length} products`);
 }
 
+/* ============================ PENDING ORDERS ============================ */
+const PD = { status: '', q: '' };
+const PD_TABS = [['', 'All'], ['Order placed', 'Order placed'], ['AWB registered', 'AWB registered'], ['Pickup pending', 'Pickup pending'], ['Pickup failed', 'Pickup failed']];
+const PD_C = { 'Order placed': 'n', 'AWB registered': 'bl', 'Pickup pending': 'y', 'Pickup failed': 'r' };
+const ageB = d => bd(d === 0 ? 'Today' : d + (d === 1 ? ' day' : ' days'), d >= 8 ? 'r' : d >= 4 ? 'o' : d >= 2 ? 'y' : 'n');
+async function viewPending() {
+  V(`<div class="page"><div class="phead"><h1>Pending orders</h1></div><div class="card">${loading()}</div></div>`);
+  let d;
+  try { d = await api('pending', { status: PD.status, q: PD.q }); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
+  S.pendingCount = d.counts.all; renderSide();
+  const late = d.ages['4-7'] + d.ages['8+'];
+  V(`<div class="page">
+    <div class="phead"><h1>Pending orders</h1><span class="muted small">Order placed · AWB registered · Pickup pending · Pickup failed — last ${d.window} days</span><div class="sp"></div>
+      <button class="btn" id="pxls">Download Excel (${d.rows.length})</button></div>
+    <div class="card"><div class="kpis">
+      <div class="kpi"><div class="l">Pending orders</div><div class="v" style="color:var(--maroon)">${d.counts.all}</div><span class="small muted">not yet picked up</span></div>
+      <div class="kpi"><div class="l">Waiting 4+ days</div><div class="v">${late}</div><span class="small muted">${d.ages['8+']} waiting 8+ days</span></div>
+      <div class="kpi"><div class="l">Pickup failed</div><div class="v">${d.counts['Pickup failed'] || 0}</div></div>
+      <div class="kpi"><div class="l">Order value</div><div class="v">${inr0(d.value)}</div><span class="small muted">${d.cod} COD orders</span></div>
+    </div></div>
+    <div class="card">
+      <div class="tabs">${PD_TABS.map(t => `<div class="tab ${PD.status === t[0] ? 'active' : ''}" data-ps="${esc(t[0])}">${t[1]}<span class="n">${t[0] ? d.counts[t[0]] || 0 : d.counts.all}</span></div>`).join('')}</div>
+      <div class="filters"><input class="inp q" id="pq" placeholder="Search order number, AWB, product, SKU" value="${esc(PD.q)}">
+        <span class="small muted">Oldest first · status from ProShip (Live Orders)</span></div>
+      <div class="tw"><table><thead><tr><th>Order</th><th>Waiting</th><th>Status</th><th>Courier / AWB</th><th>Products</th><th>Payment</th><th class="num">Total</th><th class="hide-m">Packed by</th></tr></thead>
+      <tbody>${d.rows.map(r => `<tr class="click" data-id="${gidNum(r.id)}">
+        <td class="b">${esc(r.name)}<div class="small muted" style="font-weight:400">${when(r.createdAt)}</div></td>
+        <td>${ageB(r.ageDays)}</td>
+        <td>${bd(r.status, PD_C[r.status] || 'n', r.status === 'Pickup failed')}</td>
+        <td class="small">${esc(r.courier) || '<span class="muted">—</span>'}<div class="muted">${esc(r.awb)}</div></td>
+        <td class="small" style="max-width:260px">${esc(r.products)}</td>
+        <td>${payB(r.payment)}</td><td class="num">${inr(r.total)}</td>
+        <td class="hide-m small">${r.packedBy ? esc(r.packedBy) : '<span class="muted">—</span>'}</td></tr>`).join('')
+        || '<tr><td colspan="8"><div class="empty">No pending orders 🎉</div></td></tr>'}</tbody></table></div>
+    </div></div>`);
+  document.querySelectorAll('[data-ps]').forEach(t => t.onclick = () => { PD.status = t.dataset.ps; viewPending(); });
+  $('#pq').onkeydown = e => { if (e.key === 'Enter') { PD.q = e.target.value.trim(); viewPending(); } };
+  document.querySelectorAll('tr[data-id]').forEach(t => t.onclick = () => location.hash = '#/orders/' + t.dataset.id);
+  $('#pxls').onclick = () => pendingExcel(d.rows);
+}
+async function pendingExcel(rows) {
+  if (!rows.length) return toast('No orders to download', 1);
+  try { await loadXlsx(); } catch (e) { return toast(e.message, 1); }
+  const fmt = iso => iso ? new Date(iso).toLocaleString('en-IN', Object.assign({ dateStyle: 'medium', timeStyle: 'short' }, IST)) : '';
+  const ws = XLSX.utils.json_to_sheet(rows.map(r => ({ 'Order': r.name, 'Order date': fmt(r.createdAt), 'Days waiting': r.ageDays, 'Status': r.status,
+    'Courier': r.courier, 'AWB': String(r.awb || ''), 'Products': r.products, 'Items': r.items, 'Payment': r.payment, 'Amount (₹)': Number(r.total),
+    'Packed by': r.packedBy, 'Action (fill)': '' })));
+  ws['!cols'] = [10, 20, 11, 15, 14, 18, 50, 7, 13, 11, 12, 22].map(w => ({ wch: w })); ws['!autofilter'] = { ref: ws['!ref'] };
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Pending orders');
+  XLSX.writeFile(wb, `Rawayi-pending-orders-${istDate(new Date())}.xlsx`);
+  toast(`Downloaded ${rows.length} orders`);
+}
+
 /* ============================ NDR ============================ */
 const NDRS = { tab: 'open', status: '', q: '', sel: new Set() };
 const NDR_TABS_UI = [['open', 'In NDR now'], ['reattempted', 'Reattempt requested'], ['moving', 'Back in transit'], ['delivered', 'Delivered after NDR'], ['rto', 'RTO after NDR'], ['all', 'All']];
@@ -1016,7 +1071,7 @@ async function viewPicklist() {
   let sg, hist = [];
   try { [sg, hist] = await Promise.all([api('picklistSuggest'), api('picklists')]); } catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
   V(`<div class="page narrow">
-    <div class="phead"><h1>Picklist</h1><div class="sp"></div><button class="btn hidden" id="plPrint" onclick="window.print()">Print</button></div>
+    <div class="phead"><h1>Picklist</h1><div class="sp"></div><button class="btn hidden" id="plXls">Download Excel</button><button class="btn hidden" id="plPrint" onclick="window.print()">Print</button></div>
     <div class="card noprint"><div class="pad">
       ${sg.count ? `<div class="result" style="background:#f0f6ff;border-color:#c6dcff;margin-bottom:14px">
         <div style="flex:1"><div class="b">Suggested: #${sg.from} → #${sg.to}</div>
@@ -1047,6 +1102,8 @@ async function viewPicklist() {
 }
 function renderPick(r) {
   $('#plPrint').classList.remove('hidden');
+  $('#plXls').classList.remove('hidden');
+  $('#plXls').onclick = () => picklistExcel(r);
   const groups = {};
   r.items.forEach(i => (groups[i.category] = groups[i.category] || []).push(i));
   $('#plOut').innerHTML = `
@@ -1065,6 +1122,27 @@ function renderPick(r) {
       <table><thead><tr><th>Order</th><th>Payment</th><th>Items</th></tr></thead>
       <tbody>${r.orders.map(o => `<tr><td class="b">${esc(o.name)}</td><td>${payB(o.payment)}</td>
         <td class="small">${o.items.map(i => `${esc(i.title)} — <b>${esc(i.size)}</b> × ${i.qty}`).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+async function picklistExcel(r) {
+  if (!r.items.length) return toast('This picklist is empty', 1);
+  try { await loadXlsx(); } catch (e) { return toast(e.message, 1); }
+  const wb = XLSX.utils.book_new();
+  // Sheet 1: what to pick — grouped by collection type, product, size
+  const pick = r.items.map(i => ({ 'Collection type': i.category, 'Product': i.title, 'Size': i.size, 'SKU': i.sku, 'Qty': i.qty, 'Picked ✓': '', 'Orders': i.orders.join(', ') }));
+  pick.push({ 'Collection type': '', 'Product': 'TOTAL', 'Size': '', 'SKU': '', 'Qty': r.units, 'Picked ✓': '', 'Orders': r.orders.length + ' orders' });
+  const a = XLSX.utils.json_to_sheet(pick);
+  a['!cols'] = [16, 38, 7, 20, 6, 9, 60].map(w => ({ wch: w })); a['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: pick.length - 1, c: 6 } }) };
+  XLSX.utils.book_append_sheet(wb, a, 'Pick list');
+  // Sheet 2: one row per order line — for packing
+  const lines = [];
+  r.orders.forEach(o => o.items.forEach((i, k) => lines.push({ 'Order': k ? '' : o.name, 'Payment': k ? '' : o.payment, 'Product': i.title, 'Size': i.size, 'SKU': i.sku || '', 'Qty': i.qty, 'Packed ✓': '' })));
+  const b = XLSX.utils.json_to_sheet(lines);
+  b['!cols'] = [10, 13, 38, 7, 20, 6, 9].map(w => ({ wch: w }));
+  XLSX.utils.book_append_sheet(wb, b, 'Orders');
+  const name = (r.id ? r.id : 'Picklist') + '-' + r.from + '-' + r.to;
+  XLSX.writeFile(wb, `Rawayi-${name}.xlsx`);
+  toast(`Downloaded picklist: ${r.units} pieces, ${r.orders.length} orders`);
 }
 
 /* ============================ CREATIVE LINKS ============================ */
@@ -1249,6 +1327,17 @@ const Mock = (() => {
       rows = rows.map(r => Object.assign({}, r, { statusLabel: NDRL[r.status], ndrDays: Math.floor((Date.now() - new Date(r.firstSeen)) / 864e5) }));
       return { rows, counts, byStatus, labels: NDRL, stats: { open: counts.open, moving: counts.moving, delivered: del, rto, closed: closed.length, conversion: pct(del, closed.length), rtoPct: pct(rto, closed.length),
         reattempted: re.length, reattemptDelivered: reDel, reattemptConversion: pct(reDel, reC), totalReattempts: ndrLog.reduce((s, r) => s + r.reattempts, 0) } }; },
+    pending: f => { const st = ['AWB registered', 'Pickup pending', 'Pickup failed', 'Order placed'], now = Date.now();
+      let all = orders.filter(o => o.fulfillment === 'UNFULFILLED' && !o.cancelledAt).map((o, i) => Object.assign({}, o, { status: st[i % 4],
+        createdAt: new Date(now - (i * 0.9 + 0.2) * 864e5).toISOString(), awb: i % 4 === 3 ? '' : '1910891' + (7200000 + i), courier: i % 4 === 3 ? '' : 'Delhivery' }));
+      const counts = { all: all.length }; st.forEach(x => counts[x] = all.filter(o => o.status === x).length);
+      if (f.status) all = all.filter(o => o.status === f.status);
+      if (f.q) all = all.filter(o => (o.name + o.awb).toLowerCase().includes(f.q.toLowerCase().replace('#', '')));
+      all.sort((a, b) => a.createdAt < b.createdAt ? -1 : 1);
+      const rows = all.map(o => ({ id: o.id, name: o.name, createdAt: o.createdAt, ageDays: Math.floor((now - new Date(o.createdAt)) / 864e5), status: o.status, courier: o.courier, awb: o.awb,
+        payment: o.payment, total: o.total, products: o.lines.map(l => l.title + ' (' + l.size + ')').join(', '), items: o.lines.length, packedBy: '' }));
+      const ages = { '0-1': 0, '2-3': 0, '4-7': 0, '8+': 0 }; rows.forEach(r => ages[r.ageDays <= 1 ? '0-1' : r.ageDays <= 3 ? '2-3' : r.ageDays <= 7 ? '4-7' : '8+']++);
+      return { rows, counts, ages, value: rows.reduce((s, r) => s + r.total, 0), cod: rows.filter(r => r.payment === 'COD').length, window: 60 }; },
     ndrReattempt: r => { let n = 0; ndrLog.forEach(x => { if (r.orderIds.includes(x.orderId)) { x.reattempts++; x.lastReattemptAt = new Date().toISOString(); x.lastReattemptBy = 'admin'; x.history.push({ at: x.lastReattemptAt, by: 'admin' }); n++; } }); return { updated: n }; },
     creativeLink: r => { if (!/collections\//.test(r.collectionUrl) || !/products\//.test(r.product1) || !/products\//.test(r.product2)) throw new Error('Paste a collection link and two product links.');
       const h = r.collectionUrl.split('collections/')[1].split(/[?#/]/)[0], x = { createdAt: new Date().toISOString(), createdBy: 'admin', sourceCollection: h, product1: r.product1.split('products/')[1], product2: r.product2.split('products/')[1], url: 'https://rawayi.com/collections/' + (r.handle || h + '-' + r.product1.split('products/')[1].split('-').slice(0, 2).join('-')) };
