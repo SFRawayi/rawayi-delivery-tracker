@@ -26,7 +26,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* top bar */
 .topbar{height:56px;display:flex;align-items:center;gap:16px;padding:0 12px 0 0;color:var(--ink);position:sticky;top:0;z-index:20;background:var(--top);border-bottom:1px solid var(--ink)}
-.logo{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;color:var(--ink);min-width:228px;height:56px}
+.brandlogo{background:url(data:image/webp;base64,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) center/contain no-repeat;display:block}
+.logo{display:flex;align-items:center;gap:10px;background:var(--maroon);width:240px;height:56px;padding:0 18px;flex-shrink:0}
+.logo .brandlogo{width:128px;height:44px}
+.logo .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream);opacity:.75;border-left:1px solid rgba(239,231,221,.35);padding-left:10px;line-height:1.2}
 .logo .mark{width:56px;height:56px;background:var(--maroon);display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:30px;font-style:italic;line-height:1}
 .logo .sub{font-family:Montserrat,sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--subtle);margin-top:1px;text-align:left;line-height:1}
 .logo > div{line-height:1.1}
@@ -169,10 +172,11 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
 /* login */
 .login{min-height:100vh;display:grid;place-items:center;background:var(--bg)}
 .login{background:var(--cream)}
-.login .card{width:380px;padding:32px;border-top:4px solid var(--maroon)}
+.login .card{width:380px;padding:32px}
 .login h1{font-family:var(--serif);font-weight:400;font-size:30px;margin:14px 0 4px}
-.login .logo{min-width:0;height:auto;font-size:24px}
-.login .logo .mark{width:40px;height:40px;font-size:24px;border-radius:4px}
+.login .card{padding-top:0;overflow:hidden}
+.loginlogo{background:var(--maroon);margin:0 -32px 6px;height:110px;display:grid;place-items:center}
+.loginlogo .brandlogo{width:240px;height:82px}
 
 @media print{
   .topbar,.side,.noprint,.phead .btn{display:none!important}
@@ -183,7 +187,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
   .grid2,.grid3{grid-template-columns:1fr}
   .side{position:fixed;left:0;top:56px;z-index:25;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.15)}
   .side.open{transform:none}
-  .hamb{display:block} .logo{min-width:0} .tright{min-width:0} .sync span{display:none}
+  .hamb{display:block} .logo{width:auto;padding:0 12px} .logo .brandlogo{width:96px;height:36px} .tright{min-width:0} .sync span{display:none}
   .main{padding:14px 10px 60px}
   .hide-m{display:none}
 }
@@ -194,7 +198,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
 <!-- LOGIN -->
 <div id="login" class="login hidden">
   <div class="card">
-    <div class="logo"><div class="mark">R</div>Rawayi</div>
+    <div class="loginlogo"><span class="brandlogo" role="img" aria-label="Rawayi"></span></div>
     <h1>Log in</h1>
     <p class="muted" style="margin:0 0 18px">Continue to Rawayi Admin</p>
     <form id="loginForm">
@@ -203,7 +207,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
       <div id="lerr" class="small" style="color:var(--r-tx);margin-bottom:10px"></div>
       <button class="btn primary" id="lbtn" style="width:100%;justify-content:center;height:36px">Log in</button>
     </form>
-    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.4 · <a href="classic.html">Classic tracker</a></div>
+    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.5 · <a href="classic.html">Classic tracker</a></div>
   </div>
 </div>
 
@@ -212,7 +216,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
   <div class="topbar">
     <button class="hamb" onclick="document.querySelector('.side').classList.toggle('open')" aria-label="Menu">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M3 5h14v1.5H3zm0 4.25h14v1.5H3zM3 13.5h14V15H3z"/></svg></button>
-    <div class="logo"><div class="mark">R</div><div>Rawayi<div class="sub hide-m">Admin</div></div></div>
+    <div class="logo"><span class="brandlogo" role="img" aria-label="Rawayi"></span><span class="tag hide-m">Admin</span></div>
     <div class="tsearch hide-m">
       <svg width="16" height="16" viewBox="0 0 20 20"><path d="M8.5 3a5.5 5.5 0 014.38 8.82l3.65 3.65-1.06 1.06-3.65-3.65A5.5 5.5 0 118.5 3zm0 1.5a4 4 0 100 8 4 4 0 000-8z"/></svg>
       <input id="gsearch" placeholder="Search orders — number, AWB, product">
@@ -862,40 +866,41 @@ function bindStateMap(st) {
 }
 
 /* ============================ DEAD STOCK ============================ */
-const DS = { minStock: 10, days: 10, maxSold: 1, category: '' };
+const DS = { days: 10, minOrders: 3, minStock: 1, category: '' };
 async function viewDead() {
   V(`<div class="page"><div class="phead"><h1>Dead stock clearance</h1></div><div class="card">${loading()}</div></div>`);
   let d;
-  try { d = await api('deadStock', { minStock: DS.minStock, days: DS.days, maxSold: DS.maxSold, category: DS.category }); }
+  try { d = await api('deadStock', { days: DS.days, minOrders: DS.minOrders, minStock: DS.minStock, category: DS.category }); }
   catch (e) { return V(`<div class="page"><div class="card"><div class="empty">${esc(e.message)}</div></div></div>`); }
   const t = d.totals, P = d.params;
   V(`<div class="page">
     <div class="phead"><h1>Dead stock clearance</h1><div class="sp"></div><button class="btn" id="dxls">Download Excel</button></div>
     <div class="card"><div class="pad row" style="align-items:flex-end">
-      <div class="field" style="margin:0"><label>Stock more than</label><div class="row"><input class="inp" type="number" min="0" id="dmin" value="${DS.minStock}" style="width:80px"><span class="muted">pieces</span></div></div>
-      <div class="field" style="margin:0"><label>No significant sale in last</label><div class="row"><input class="inp" type="number" min="1" max="60" id="ddays" value="${DS.days}" style="width:80px"><span class="muted">days</span></div></div>
-      <div class="field" style="margin:0"><label>"Significant" means more than</label><div class="row"><input class="inp" type="number" min="0" id="dsold" value="${DS.maxSold}" style="width:80px"><span class="muted">units sold</span></div></div>
+      <div class="field" style="margin:0"><label>Slow-moving = fewer than</label><div class="row"><input class="inp" type="number" min="1" id="dord" value="${DS.minOrders}" style="width:70px"><span class="muted">orders</span></div></div>
+      <div class="field" style="margin:0"><label>in the last</label><div class="row"><input class="inp" type="number" min="1" max="60" id="ddays" value="${DS.days}" style="width:70px"><span class="muted">days</span></div></div>
+      <div class="field" style="margin:0"><label>Sizes with at least</label><div class="row"><input class="inp" type="number" min="1" id="dmin" value="${DS.minStock}" style="width:70px"><span class="muted">piece(s) in stock</span></div></div>
       <div class="field" style="margin:0"><label>Collection type</label><select class="inp" id="dcat" style="width:auto"><option value="">All</option>${S.categories.map(c => `<option ${DS.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
       <button class="btn primary" id="dgo" style="height:32px">Apply</button></div></div>
     <div class="card"><div class="kpis">
       <div class="kpi"><div class="l">Slow-moving SKUs</div><div class="v" style="color:var(--maroon)">${t.skus}</div><span class="small muted">across ${t.products} products</span></div>
       <div class="kpi"><div class="l">Pieces stuck</div><div class="v">${t.units.toLocaleString('en-IN')}</div></div>
+      <div class="kpi"><div class="l">No order at all</div><div class="v">${t.zero}</div><span class="small muted">SKUs with 0 orders in ${P.days} days</span></div>
       <div class="kpi"><div class="l">Stock value at cost</div><div class="v">${inr0(t.value)}</div><span class="small muted">${t.noCost ? t.noCost + ' SKUs have no cost per item in Shopify' : 'cost per item × pieces'}</span></div>
     </div></div>
     <div class="card">
       <div class="filters"><span class="b" style="margin-left:4px">Slow-moving SKUs</span>
-        <span class="small muted">· active sizes with more than ${P.minStock} pieces that sold ${P.maxSold ? P.maxSold + ' or fewer units' : 'nothing'} in the last ${P.days} days · highest value at cost first</span></div>
-      <div class="tw"><table><thead><tr><th>Product</th><th>Size</th><th class="hide-m">SKU</th><th class="num">In stock</th><th class="num">Sold (${P.days}d)</th><th class="num">Last sale</th><th class="num">Cost / item</th><th class="num hide-m">Selling price</th><th class="num">Value at cost</th></tr></thead>
+        <span class="small muted">· sizes in stock with fewer than ${P.minOrders} orders in the last ${P.days} days · highest value at cost first</span></div>
+      <div class="tw"><table><thead><tr><th>Product</th><th>Size</th><th class="hide-m">SKU</th><th class="num">In stock</th><th class="num">Orders (${P.days}d)</th><th class="num hide-m">Pieces sold</th><th class="num">Last sale</th><th class="num">Cost / item</th><th class="num hide-m">Selling price</th><th class="num">Value at cost</th></tr></thead>
       <tbody>${d.skus.slice(0, 400).map(v => `<tr><td><div class="pcell">${img(v.img)}<div><a class="b" href="${esc(v.url)}" target="_blank" style="color:inherit">${esc(v.title)}</a>
         <div class="small muted">${esc(String(v.categories || '').split('|').filter(Boolean).join(', '))}</div></div></div></td>
-        <td><span class="chip">${esc(v.size)}</span></td><td class="hide-m small muted">${esc(v.sku)}</td><td class="num b">${v.stock}</td><td class="num">${v.sold}</td>
+        <td><span class="chip">${esc(v.size)}</span></td><td class="hide-m small muted">${esc(v.sku)}</td><td class="num b">${v.stock}</td><td class="num">${v.orders ? v.orders : '<span style="color:var(--r-tx);font-weight:600">0</span>'}</td><td class="num hide-m">${v.sold}</td>
         <td class="num">${v.daysSince === null ? bd(d.window + '+ days', 'r') : bd(v.daysSince + ' days', v.daysSince >= 30 ? 'r' : v.daysSince >= 15 ? 'o' : 'y')}</td>
         <td class="num">${v.cost === null ? '<span class="muted">not set</span>' : inr(v.cost)}</td><td class="num hide-m muted">${inr(v.price)}</td>
-        <td class="num b">${v.value === null ? '—' : inr0(v.value)}</td></tr>`).join('') || '<tr><td colspan="9"><div class="empty">No slow-moving stock with these settings 🎉</div></td></tr>'}</tbody></table></div>
+        <td class="num b">${v.value === null ? '—' : inr0(v.value)}</td></tr>`).join('') || '<tr><td colspan="10"><div class="empty">No slow-moving stock with these settings 🎉</div></td></tr>'}</tbody></table></div>
     </div>
     <div class="small muted">Sales are counted from the last ${d.window} days of orders. Sizes added fewer than ${P.days} days ago are left out. Cost per item comes from each product's "Cost per item" in Shopify.</div>
   </div>`);
-  const read = () => { DS.minStock = +$('#dmin').value || 0; DS.days = Math.max(1, +$('#ddays').value || 10); DS.maxSold = Math.max(0, +$('#dsold').value || 0); DS.category = $('#dcat').value; };
+  const read = () => { DS.minOrders = Math.max(1, +$('#dord').value || 3); DS.days = Math.max(1, +$('#ddays').value || 10); DS.minStock = Math.max(1, +$('#dmin').value || 1); DS.category = $('#dcat').value; };
   $('#dgo').onclick = () => { read(); viewDead(); };
   $('#dcat').onchange = () => { read(); viewDead(); };
   $('#dxls').onclick = () => deadExcel(d);
@@ -906,9 +911,9 @@ async function deadExcel(d) {
   const fmt = iso => iso ? new Date(iso).toLocaleDateString('en-IN', Object.assign({ dateStyle: 'medium' }, IST)) : '';
   const wb = XLSX.utils.book_new();
   const a = XLSX.utils.json_to_sheet(d.skus.map(v => ({ 'Product': v.title, 'Size': v.size, 'SKU': v.sku, 'Collection type': String(v.categories || '').split('|').join(', '),
-    'In stock': v.stock, ['Sold in ' + d.params.days + ' days']: v.sold, 'Last sale': v.lastSale ? fmt(v.lastSale) : 'none in ' + d.window + ' days',
+    'In stock': v.stock, ['Orders in ' + d.params.days + ' days']: v.orders, ['Pieces sold in ' + d.params.days + ' days']: v.sold, 'Last sale': v.lastSale ? fmt(v.lastSale) : 'none in ' + d.window + ' days',
     'Cost per item (₹)': v.cost === null ? '' : v.cost, 'Selling price (₹)': v.price, 'Value at cost (₹)': v.value === null ? '' : Math.round(v.value), 'Clearance action (fill)': '' })));
-  a['!cols'] = [36, 8, 18, 18, 9, 12, 16, 13, 13, 15, 24].map(w => ({ wch: w })); a['!autofilter'] = { ref: a['!ref'] };
+  a['!cols'] = [36, 8, 18, 18, 9, 12, 14, 16, 13, 13, 15, 24].map(w => ({ wch: w })); a['!autofilter'] = { ref: a['!ref'] };
   XLSX.utils.book_append_sheet(wb, a, 'Slow-moving SKUs');
   XLSX.writeFile(wb, `Rawayi-slow-moving-SKUs-${istDate(new Date())}.xlsx`);
   toast(`Downloaded ${d.skus.length} SKUs`);
@@ -1214,14 +1219,14 @@ const Mock = (() => {
       const f = Math.max(.02, days / 29);
       return { range: { from, to, days, prevFrom, prevTo, today }, single, series, prevSeries, kpi, prev, bestRange: Object.values(bm).sort((a, b) => b.units - a.units), best: win,
         states: { rows: st.map(([state, n]) => ({ state, orders: Math.max(1, Math.round(n * f)), sales: Math.round(n * f * 1600) })) }, oldestOrder: add(today, -59) }; },
-    deadStock: r => { const minStock = r.minStock ?? 10, days = r.days || 10, maxSold = r.maxSold ?? 1;
-      const skus = []; prods.forEach((p, pi) => sizes.forEach((sz, i) => { const stock = p.stock[i] + (pi > 8 ? 12 : 0); const sold = (pi + i) % 4 === 0 ? 2 : (pi + i) % 3 === 0 ? 1 : 0;
+    deadStock: r => { const minOrders = r.minOrders || 3, days = r.days || 10, minStock = r.minStock || 1;
+      const skus = []; prods.forEach((p, pi) => sizes.forEach((sz, i) => { const stock = p.stock[i] + (pi > 8 ? 12 : 0); const ordersN = (pi + i) % 5, sold = ordersN + (ordersN > 1 ? 1 : 0);
         const cost = pi === 13 ? null : Math.round(p.price * .32 / 10) * 10;
-        if (p.status === 'ACTIVE' && stock > minStock && sold <= maxSold && (!r.category || p.cat === r.category)) skus.push({ pid: p.id, title: p.title, size: sz, sku: 'RAW-' + p.id.slice(-4) + '-' + sz, img: '', url: p.url, categories: p.cat, stock, sold, price: p.price, cost, value: cost === null ? null : stock * cost,
-          daysSince: sold ? 3 + (pi % 5) : pi > 11 ? null : 11 + pi, lastSale: '' }); }));
+        if (p.status === 'ACTIVE' && stock >= minStock && ordersN < minOrders && (!r.category || p.cat === r.category)) skus.push({ pid: p.id, title: p.title, size: sz, sku: 'RAW-' + p.id.slice(-4) + '-' + sz, img: '', url: p.url, categories: p.cat, stock, orders: ordersN, sold, price: p.price, cost, value: cost === null ? null : stock * cost,
+          daysSince: ordersN ? 2 + (pi % 6) : pi > 11 ? null : 11 + pi, lastSale: '' }); }));
       skus.sort((a, b) => (b.value || 0) - (a.value || 0));
-      return { params: { minStock, days, maxSold }, skus, totals: { skus: skus.length, units: skus.reduce((s, v) => s + v.stock, 0), value: skus.reduce((s, v) => s + (v.value || 0), 0),
-        noCost: skus.filter(v => v.value === null).length, products: new Set(skus.map(v => v.pid)).size }, window: 60 }; },
+      return { params: { days, minOrders, minStock }, skus, totals: { skus: skus.length, units: skus.reduce((s, v) => s + v.stock, 0), value: skus.reduce((s, v) => s + (v.value || 0), 0),
+        noCost: skus.filter(v => v.value === null).length, products: new Set(skus.map(v => v.pid)).size, zero: skus.filter(v => !v.orders).length }, window: 60 }; },
     picklistSuggest: () => { const u = orders.filter(TABS.unfulfilled).sort((a, b) => a.num - b.num); return u.length ? { from: u[0].num, to: u[u.length - 1].num, count: u.length, units: u.reduce((s, o) => s + o.lines.length, 0), lastPicklist: picks[picks.length - 1] || null } : { count: 0 }; },
     picklistBuild: r => { const f = +String(r.from).replace(/\D/g, ''), t = +String(r.to).replace(/\D/g, ''); if (!f || !t) throw new Error('Enter both From and To order numbers.');
       const all = orders.filter(o => o.num >= Math.min(f, t) && o.num <= Math.max(f, t)), open = all.filter(TABS.unfulfilled).sort((a, b) => a.num - b.num), it = {};
