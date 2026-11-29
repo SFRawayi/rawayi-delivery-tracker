@@ -376,7 +376,16 @@ async function boot() {
   try {
     const me = await api('me');
     S.user = me.user; S.categories = me.categories; S.lastSync = me.lastSync; S.store = me.store; S.adminStore = me.adminStore;
-  } catch (e) { return; }
+  } catch (e) {
+    // Password was fine but the new backend didn't answer — say exactly why instead of staying silent
+    $('#login').classList.remove('hidden'); $('#app').classList.add('hidden');
+    let msg = e.message;
+    if (/Unknown action/i.test(msg)) msg = 'Logged in, but the server is still running the OLD script. In Apps Script: replace Code.gs, then Deploy → Manage deployments → ✏️ → Version: New version → Deploy.';
+    else if (/Admin\.gs is not installed/i.test(msg)) msg = 'Logged in, but Admin.gs is missing in Apps Script. Add it as a new file, then Deploy → Manage deployments → ✏️ → New version → Deploy.';
+    else if (/Session expired/i.test(msg)) msg = '';
+    $('#lerr').innerHTML = msg ? esc(msg) + '<br><br><a href="classic.html">Open the classic tracker meanwhile →</a>' : '';
+    return;
+  }
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#avatar').textContent = (S.user.name || S.user.username).slice(0, 2).toUpperCase();
   renderSync();
