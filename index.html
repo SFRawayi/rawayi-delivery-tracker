@@ -207,7 +207,7 @@ tr.dragging td{opacity:.4} tr.over td{border-top:2px solid var(--maroon)}
       <div id="lerr" class="small" style="color:var(--r-tx);margin-bottom:10px"></div>
       <button class="btn primary" id="lbtn" style="width:100%;justify-content:center;height:36px">Log in</button>
     </form>
-    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.8 · <a href="classic.html">Classic tracker</a></div>
+    <div class="small muted" style="margin-top:14px;text-align:center">Rawayi Admin v2.9 · <a href="classic.html">Classic tracker</a></div>
   </div>
 </div>
 
@@ -1146,36 +1146,75 @@ async function picklistExcel(r) {
 }
 
 /* ============================ CREATIVE LINKS ============================ */
+const LK = { pins: ['', ''] };
 async function viewLinks() {
   V(`<div class="page narrow"><div class="phead"><h1>Creative links</h1></div>
     <div class="card"><div class="pad">
-      <p class="muted" style="margin-top:0">Paste a collection link and two product links. A copy of the collection is made on your store with these two products first, so you get a new link for an ad or creative. The original collection stays as it is.</p>
+      <p class="muted" style="margin-top:0">Paste a collection link and the products you want first, in order. A copy of the collection is made on your store with these products at the top, so you get a new link for an ad or creative. The original collection stays as it is.</p>
       <div class="field"><label>Collection link</label><input class="inp" id="lc" placeholder="https://rawayi.com/collections/linen-shirts"></div>
-      <div class="row"><div class="field" style="flex:1"><label>Product 1 (shown first)</label><input class="inp" id="l1" placeholder="https://rawayi.com/products/…"></div>
-        <div class="field" style="flex:1"><label>Product 2 (shown second)</label><input class="inp" id="l2" placeholder="https://rawayi.com/products/…"></div></div>
+      <div class="field" style="margin-bottom:6px"><label>Products to pin <span class="muted small">(top to bottom = order on the page · you can paste several links at once)</span></label></div>
+      <div id="lpins"></div>
+      <div class="row" style="margin:4px 0 14px"><button class="btn sm" id="ladd">+ Add product</button><span class="small muted" id="lcount"></span></div>
       <div class="row"><div class="field" style="flex:1"><label>Page title <span class="muted small">(optional — defaults to the collection's title)</span></label><input class="inp" id="lt"></div>
         <div class="field" style="flex:1"><label>Link name <span class="muted small">(optional, e.g. linen-shirts-diwali)</span></label><input class="inp" id="lh"></div></div>
       <div class="row" style="justify-content:flex-end"><button class="btn primary" id="lgo">Create link</button></div>
       <div id="lres" style="margin-top:12px"></div>
     </div></div>
     <div class="card"><div class="pad" style="padding-bottom:4px"><h2>Links created</h2></div><div id="lhist">${loading()}</div></div></div>`);
+  const drawPins = () => {
+    if (!LK.pins.length) LK.pins = [''];
+    $('#lpins').innerHTML = LK.pins.map((v, i) => `<div class="row" style="margin-bottom:8px;flex-wrap:nowrap">
+      <span class="rank" style="flex-shrink:0">${i + 1}</span>
+      <input class="inp" data-pin="${i}" value="${esc(v)}" placeholder="https://rawayi.com/products/…" style="flex:1">
+      <button class="btn sm" data-up="${i}" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button class="btn sm" data-dn="${i}" title="Move down" ${i === LK.pins.length - 1 ? 'disabled' : ''}>↓</button>
+      <button class="btn sm danger" data-rm="${i}" title="Remove">✕</button></div>`).join('');
+    const n = LK.pins.filter(x => x.trim()).length;
+    $('#lcount').textContent = n ? n + ' product' + (n === 1 ? '' : 's') + ' will be pinned' : '';
+    document.querySelectorAll('[data-pin]').forEach(inp => {
+      inp.oninput = () => { LK.pins[+inp.dataset.pin] = inp.value; const n2 = LK.pins.filter(x => x.trim()).length; $('#lcount').textContent = n2 ? n2 + ' product' + (n2 === 1 ? '' : 's') + ' will be pinned' : ''; };
+      inp.onpaste = ev => {   // several links pasted at once → one row each
+        const txt = (ev.clipboardData || window.clipboardData).getData('text');
+        const parts = txt.split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+        if (parts.length < 2) return;
+        ev.preventDefault();
+        const i = +inp.dataset.pin;
+        LK.pins.splice(i, LK.pins[i].trim() ? 0 : 1, ...parts);
+        LK.pins = LK.pins.filter(x => x.trim()); LK.pins.push('');   // tidy: no blank boxes in between, one empty box at the end
+        drawPins();
+      };
+      inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); LK.pins.splice(+inp.dataset.pin + 1, 0, ''); drawPins(); const nx = document.querySelector(`[data-pin="${+inp.dataset.pin + 1}"]`); if (nx) nx.focus(); } };
+    });
+    const mv = (i, j) => { if (j < 0 || j >= LK.pins.length) return; const [x] = LK.pins.splice(i, 1); LK.pins.splice(j, 0, x); drawPins(); };
+    document.querySelectorAll('#lpins [data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up - 1));
+    document.querySelectorAll('#lpins [data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, +b.dataset.dn + 1));
+    document.querySelectorAll('#lpins [data-rm]').forEach(b => b.onclick = () => { LK.pins.splice(+b.dataset.rm, 1); drawPins(); });
+  };
+  drawPins();
+  $('#ladd').onclick = () => { LK.pins.push(''); drawPins(); const last = document.querySelector(`[data-pin="${LK.pins.length - 1}"]`); if (last) last.focus(); };
+  const pinList = arr => (arr || []).map((t, i) => `${i + 1}. ${esc(t)}`).join('<br>');
   const hist = async () => {
     try {
       const h = await api('creativeLinks');
       $('#lhist').innerHTML = `<div class="tw"><table><thead><tr><th>Link</th><th>From collection</th><th>Pinned</th><th>By</th><th>Created</th></tr></thead><tbody>${h.map(x => `<tr>
         <td><a href="${esc(x.url)}" target="_blank">${esc(String(x.url).replace(/^https?:\/\/[^/]+/, ''))}</a> <button class="btn sm" data-cp="${esc(x.url)}">Copy</button></td>
-        <td>${esc(x.sourceCollection)}</td><td class="small">1. ${esc(x.product1)}<br>2. ${esc(x.product2)}</td><td>${esc(x.createdBy)}</td><td class="muted">${when(x.createdAt)}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">No links yet</div></td></tr>'}</tbody></table></div>`;
+        <td>${esc(x.sourceCollection)}</td><td class="small">${pinList(x.pinned && x.pinned.length ? x.pinned : [x.product1, x.product2].filter(Boolean))}</td><td>${esc(x.createdBy)}</td><td class="muted">${when(x.createdAt)}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty">No links yet</div></td></tr>'}</tbody></table></div>`;
       document.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copy(b.dataset.cp));
     } catch (e) { $('#lhist').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   };
   hist();
   $('#lgo').onclick = async e => {
+    const products = LK.pins.map(x => x.trim()).filter(Boolean);
+    if (!$('#lc').value.trim()) return toast('Paste the collection link first', 1);
+    if (!products.length) return toast('Add at least one product link to pin', 1);
+    if (products.length > 50) return toast('You can pin up to 50 products in one link', 1);
     const b = e.target; b.disabled = true; b.textContent = 'Creating… (up to 30 s)';
     try {
-      const r = await api('creativeLink', { collectionUrl: $('#lc').value, product1: $('#l1').value, product2: $('#l2').value, title: $('#lt').value.trim(), handle: $('#lh').value.trim() });
+      const r = await api('creativeLink', { collectionUrl: $('#lc').value, products: products, title: $('#lt').value.trim(), handle: $('#lh').value.trim() });
       $('#lres').innerHTML = `<div class="result"><b>Link ready</b><code>${esc(r.url)}</code><button class="btn sm" id="lcopy">Copy</button><a class="btn sm" href="${esc(r.url)}" target="_blank">Open</a></div>
-        <div class="small muted" style="margin-top:6px">1. ${esc(r.product1)} · 2. ${esc(r.product2)}. The storefront can take a minute to show the new order.</div>`;
+        <div class="small muted" style="margin-top:6px">Pinned in this order:<br>${pinList(r.pinned)}<br>The storefront can take a minute to show the new order.</div>`;
       $('#lcopy').onclick = () => copy(r.url);
+      LK.pins = ['', ''];
       hist();
     } catch (err) { toast(err.message, 1); } finally { b.disabled = false; b.textContent = 'Create link'; }
   };
@@ -1339,8 +1378,10 @@ const Mock = (() => {
       const ages = { '0-1': 0, '2-3': 0, '4-7': 0, '8+': 0 }; rows.forEach(r => ages[r.ageDays <= 1 ? '0-1' : r.ageDays <= 3 ? '2-3' : r.ageDays <= 7 ? '4-7' : '8+']++);
       return { rows, counts, ages, value: rows.reduce((s, r) => s + r.total, 0), cod: rows.filter(r => r.payment === 'COD').length, window: 60 }; },
     ndrReattempt: r => { let n = 0; ndrLog.forEach(x => { if (r.orderIds.includes(x.orderId)) { x.reattempts++; x.lastReattemptAt = new Date().toISOString(); x.lastReattemptBy = 'admin'; x.history.push({ at: x.lastReattemptAt, by: 'admin' }); n++; } }); return { updated: n }; },
-    creativeLink: r => { if (!/collections\//.test(r.collectionUrl) || !/products\//.test(r.product1) || !/products\//.test(r.product2)) throw new Error('Paste a collection link and two product links.');
-      const h = r.collectionUrl.split('collections/')[1].split(/[?#/]/)[0], x = { createdAt: new Date().toISOString(), createdBy: 'admin', sourceCollection: h, product1: r.product1.split('products/')[1], product2: r.product2.split('products/')[1], url: 'https://rawayi.com/collections/' + (r.handle || h + '-' + r.product1.split('products/')[1].split('-').slice(0, 2).join('-')) };
+    creativeLink: r => { const ps = r.products || [r.product1, r.product2]; if (!/collections\//.test(r.collectionUrl) || !ps.length || ps.some(x => !/products\//.test(x))) throw new Error('Paste a collection link and product links.');
+      const h = r.collectionUrl.split('collections/')[1].split(/[?#/]/)[0], names = ps.map(x => x.split('products/')[1].split(/[?#/]/)[0].replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
+      const x = { createdAt: new Date().toISOString(), createdBy: 'admin', sourceCollection: h, product1: names[0], product2: names[1] || '', pinned: names,
+        url: 'https://rawayi.com/collections/' + (r.handle || h + '-' + ps[0].split('products/')[1].split('-').slice(0, 2).join('-')) };
       links.push(x); return x; },
     creativeLinks: () => links.slice().reverse(),
     _ai: r => ({ answer: '### Demo answer\nConnect the backend and add your AI key to get real answers.\n\n**Push in ads this week**\n- Light Chocolate Linen Shirt — top seller 3 days running, 220 in stock\n- Cream Linen Shirt — climbing (▲ 3 places)\n\n**Discount to clear**\n| Product | Stock | Idle days | Suggested |\n|---|---|---|---|\n| Ivory Textured Shirt | 84 | 46 | 25% off |\n| White Linen Pants | 61 | 31 | Bundle with a shirt |' }),
